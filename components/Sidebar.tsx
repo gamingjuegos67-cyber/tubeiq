@@ -8,6 +8,7 @@ const NAV = [
   { href: "/keywords", label: "Keywords", icon: "🔍" },
   { href: "/optimizer", label: "Optimizador", icon: "🚀" },
   { href: "/competitors", label: "Competidores", icon: "🎯" },
+  { href: "/blog", label: "Blog", icon: "📝" },
 ];
 
 export default function Sidebar() {
@@ -26,7 +27,8 @@ export default function Sidebar() {
       </div>
       <nav className="flex flex-col gap-1 px-3">
         {NAV.map((item) => {
-          const active = pathname === item.href;
+          const active =
+            item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           return (
             <Link
               key={item.href}
