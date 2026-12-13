@@ -1,0 +1,14 @@
+TÍTULO DEL ARTÍCULO
+IA sin internet en cualquier PC con un pendrive de 8 GB (gratis y privada)
+
+URL (slug)
+ia-sin-internet-pendrive-8gb
+
+META DESCRIPCIÓN (SEO)
+Lleva una inteligencia artificial en tu llavero: con llamafile y el modelo Qwen3-4B puedes chatear con una IA sin wifi, sin suscripción y sin instalar nada. Guía paso a paso.
+
+IMAGEN DESTACADA
+https://i.ytimg.com/vi/MKirp4x8ASc/maxresdefault.jpg
+
+PALABRAS CLAVE
+ia sin internet, ia gratis, ia en pendrive, llamafile, qwen3, ia local, ia privada, alternativa gratis a chatgpt
