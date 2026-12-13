@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import TrafficBars from "@/components/TrafficBars";
 import { formatDate, formatNumber, formatX } from "@/lib/format";
 import type { ChannelVideo, VideoKind } from "@/lib/channel-videos";
 import type { BucketPattern, FeaturePattern, PatternsResult } from "@/lib/patterns";
-import type { SearchTerm } from "@/lib/youtube-analytics";
+import type { SearchTerm, TrafficSource } from "@/lib/youtube-analytics";
 
-type Tab = "patterns" | "outliers" | "search";
+type Tab = "patterns" | "outliers" | "search" | "traffic";
 
 const KINDS: { id: VideoKind; label: string }[] = [
   { id: "long", label: "Vídeos largos" },
@@ -19,6 +20,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "patterns", label: "Patrones de contenido" },
   { id: "outliers", label: "Atípicos" },
   { id: "search", label: "Búsquedas reales" },
+  { id: "traffic", label: "Tráfico" },
 ];
 
 function xColor(n: number | null): string {
@@ -78,7 +80,7 @@ export default function ChannelPage() {
             </button>
           ))}
         </nav>
-        {tab !== "search" && (
+        {(tab === "patterns" || tab === "outliers") && (
           <div className="flex gap-1">
             {KINDS.map((k) => (
               <button
@@ -99,6 +101,8 @@ export default function ChannelPage() {
 
       {tab === "search" ? (
         <SearchTermsView />
+      ) : tab === "traffic" ? (
+        <TrafficView />
       ) : error ? (
         <p className="text-rose-400">{error}</p>
       ) : !videos || !patterns ? (
@@ -111,7 +115,7 @@ export default function ChannelPage() {
         <OutliersView videos={videos.filter((v) => v.kind === kind)} />
       )}
 
-      {tab !== "search" && (
+      {(tab === "patterns" || tab === "outliers") && (
         <p className="text-xs text-slate-600">
           Atípico = vistas del vídeo ÷ vistas habituales (mediana de los 30 vídeos del mismo
           tipo publicados más cerca en el tiempo). Los vídeos de menos de 7 días no se puntúan.
@@ -271,11 +275,9 @@ function FeatureList({ features, positive }: { features: FeaturePattern[]; posit
           </p>
           <div className="mt-2 grid gap-2 sm:grid-cols-3">
             {f.examples.map((v) => (
-              <a
+              <Link
                 key={v.id}
-                href={`https://www.youtube.com/watch?v=${v.id}`}
-                target="_blank"
-                rel="noreferrer"
+                href={`/video/${v.id}`}
                 className="flex items-center gap-2 rounded-lg bg-slate-800/50 p-2 hover:bg-slate-800"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -286,7 +288,7 @@ function FeatureList({ features, positive }: { features: FeaturePattern[]; posit
                   </span>
                   <span className="block truncate text-xs text-slate-300">{v.title}</span>
                 </span>
-              </a>
+              </Link>
             ))}
           </div>
         </li>
@@ -391,16 +393,15 @@ function OutliersView({ videos }: { videos: ChannelVideo[] }) {
             {list.slice(0, limit).map((v) => (
               <tr key={v.id} className="border-b border-slate-800/60 last:border-0">
                 <td className="max-w-sm py-2.5 pr-4">
-                  <a
-                    href={`https://www.youtube.com/watch?v=${v.id}`}
-                    target="_blank"
-                    rel="noreferrer"
+                  <Link
+                    href={`/video/${v.id}`}
                     className="flex items-center gap-3 hover:text-white"
+                    title="Ver retención y tráfico"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={v.thumbnail} alt="" className="h-9 w-16 shrink-0 rounded object-cover" />
-                    <span className="truncate text-slate-200">{v.title}</span>
-                  </a>
+                    <span className="truncate text-slate-200 hover:underline">{v.title}</span>
+                  </Link>
                 </td>
                 <td className={`py-2.5 pr-4 font-semibold ${xColor(v.outlier)}`}>
                   {v.outlier === null ? "nuevo" : formatX(v.outlier)}
@@ -525,6 +526,97 @@ function SearchTermsView() {
             ))}
           </tbody>
         </table>
+      )}
+    </Card>
+  );
+}
+
+/* ───────────────────────── Tráfico ───────────────────────── */
+
+function TrafficView() {
+  const [days, setDays] = useState(28);
+  const [state, setState] = useState<{
+    loading: boolean;
+    connected?: boolean;
+    expired?: boolean;
+    error?: string;
+    sources: TrafficSource[];
+  }>({ loading: true, sources: [] });
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/channel/traffic?days=${days}`)
+      .then((r) => r.json())
+      .then((json) => {
+        if (!cancelled) setState({ loading: false, ...json });
+      })
+      .catch(() => {
+        if (!cancelled) setState({ loading: false, error: "No se pudo cargar", sources: [] });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [days]);
+
+  if (!state.loading && !state.connected) {
+    return (
+      <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
+        {state.expired ? "La sesión con Google caducó. " : ""}
+        Las fuentes de tráfico salen de YouTube Analytics.{" "}
+        <a href="/api/auth/google" className="font-medium text-violet-300 underline">
+          Conecta tu cuenta de Google
+        </a>{" "}
+        para verlas.
+      </div>
+    );
+  }
+
+  const total = state.sources.reduce((s, t) => s + t.views, 0);
+  const search = state.sources.find((t) => t.source === "YT_SEARCH");
+  const suggested = state.sources.find((t) => t.source === "RELATED_VIDEO");
+  const browse = state.sources.find((t) => t.source === "SUBSCRIBER" || t.source === "BROWSE");
+  const share = (t?: TrafficSource) => (t && total ? Math.round((t.views / total) * 100) : 0);
+
+  return (
+    <Card title="De dónde vienen las vistas de tu canal">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <p className="text-xs text-slate-500">
+          {total > 0 && (
+            <>
+              {formatNumber(total)} vistas · búsqueda {share(search)} % · sugeridos{" "}
+              {share(suggested)} % · inicio/suscripciones {share(browse)} %
+            </>
+          )}
+        </p>
+        <select
+          value={days}
+          onChange={(e) => {
+            setState((s) => ({ ...s, loading: true }));
+            setDays(Number(e.target.value));
+          }}
+          className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-200"
+        >
+          <option value={7}>7 días</option>
+          <option value={28}>28 días</option>
+          <option value={90}>90 días</option>
+          <option value={365}>365 días</option>
+        </select>
+      </div>
+      {state.loading ? (
+        <p className="text-sm text-slate-500">Cargando…</p>
+      ) : state.error ? (
+        <p className="text-sm text-rose-400">{state.error}</p>
+      ) : (
+        <>
+          <TrafficBars sources={state.sources} />
+          {total > 0 && (
+            <p className="mt-4 text-xs text-slate-500">
+              {share(search) >= share(suggested)
+                ? "Tu canal vive sobre todo de la búsqueda: cuida palabras clave, títulos y descripciones."
+                : "Tu canal vive sobre todo de los vídeos sugeridos: cuida miniaturas, retención y temas parecidos a los que ya funcionan."}
+            </p>
+          )}
+        </>
       )}
     </Card>
   );
