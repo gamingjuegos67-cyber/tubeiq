@@ -4,6 +4,12 @@ export function formatNumber(n: number): string {
   return n.toLocaleString("es-ES");
 }
 
+/** Multiplicador: 1.24 → "1,2×", 92.1 → "92×" */
+export function formatX(n: number): string {
+  const s = n >= 10 ? n.toFixed(0) : n.toFixed(1);
+  return `${s.replace(".", ",")}×`;
+}
+
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("es-ES", {
     day: "numeric",

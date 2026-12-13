@@ -15,11 +15,11 @@ import type {
 
 const API = "https://www.googleapis.com/youtube/v3";
 
-function apiKey(): string | undefined {
+export function apiKey(): string | undefined {
   return process.env.YOUTUBE_API_KEY || undefined;
 }
 
-async function yt<T>(path: string, params: Record<string, string>): Promise<T> {
+export async function yt<T>(path: string, params: Record<string, string>): Promise<T> {
   const url = new URL(`${API}/${path}`);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   url.searchParams.set("key", apiKey()!);

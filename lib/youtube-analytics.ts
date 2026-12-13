@@ -15,21 +15,15 @@ function isoDay(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-export async function getDailySeries(refreshToken: string, days = 30): Promise<DailySeries> {
-  const accessToken = await getAccessToken(refreshToken);
+interface ReportResponse {
+  columnHeaders: { name: string }[];
+  rows?: (string | number)[][];
+}
 
-  // Analytics publica los datos con 2-3 días de retraso: pedimos un margen
-  // extra y nos quedamos con los últimos `days` días que tengan datos.
-  const end = new Date();
-  const start = new Date(end.getTime() - (days + 5) * 86400000);
+async function report(accessToken: string, params: Record<string, string>): Promise<ReportResponse> {
   const url = new URL(API);
   url.searchParams.set("ids", "channel==MINE");
-  url.searchParams.set("startDate", isoDay(start));
-  url.searchParams.set("endDate", isoDay(end));
-  url.searchParams.set("metrics", "views,subscribersGained,subscribersLost");
-  url.searchParams.set("dimensions", "day");
-  url.searchParams.set("sort", "day");
-
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
     cache: "no-store",
@@ -37,10 +31,66 @@ export async function getDailySeries(refreshToken: string, days = 30): Promise<D
   if (!res.ok) {
     throw new Error(`YouTube Analytics devolvió ${res.status}: ${await res.text()}`);
   }
-  const json = (await res.json()) as {
-    columnHeaders: { name: string }[];
-    rows?: (string | number)[][];
-  };
+  return res.json() as Promise<ReportResponse>;
+}
+
+export interface SearchTerm {
+  term: string;
+  views: number;
+  /** minutos vistos desde esa búsqueda */
+  minutes: number;
+}
+
+/**
+ * Búsquedas de YouTube que trajeron vistas a tu canal (o a un vídeo
+ * concreto) en los últimos `days` días.
+ */
+export async function getSearchTerms(
+  refreshToken: string,
+  opts: { videoId?: string; days?: number; limit?: number } = {}
+): Promise<SearchTerm[]> {
+  const days = opts.days ?? 28;
+  const accessToken = await getAccessToken(refreshToken);
+  const end = new Date();
+  const start = new Date(end.getTime() - days * 86400000);
+  const filters = ["insightTrafficSourceType==YT_SEARCH"];
+  if (opts.videoId) filters.push(`video==${opts.videoId}`);
+
+  const json = await report(accessToken, {
+    startDate: isoDay(start),
+    endDate: isoDay(end),
+    metrics: "views,estimatedMinutesWatched",
+    dimensions: "insightTrafficSourceDetail",
+    filters: filters.join(";"),
+    sort: "-views",
+    // El informe de detalle de tráfico admite como máximo 25 filas
+    maxResults: String(Math.min(opts.limit ?? 25, 25)),
+  });
+  const col = (name: string) => json.columnHeaders.findIndex((h) => h.name === name);
+  const iTerm = col("insightTrafficSourceDetail");
+  const iViews = col("views");
+  const iMin = col("estimatedMinutesWatched");
+  return (json.rows ?? []).map((r) => ({
+    term: String(r[iTerm]),
+    views: Number(r[iViews]),
+    minutes: Number(r[iMin]),
+  }));
+}
+
+export async function getDailySeries(refreshToken: string, days = 30): Promise<DailySeries> {
+  const accessToken = await getAccessToken(refreshToken);
+
+  // Analytics publica los datos con 2-3 días de retraso: pedimos un margen
+  // extra y nos quedamos con los últimos `days` días que tengan datos.
+  const end = new Date();
+  const start = new Date(end.getTime() - (days + 5) * 86400000);
+  const json = await report(accessToken, {
+    startDate: isoDay(start),
+    endDate: isoDay(end),
+    metrics: "views,subscribersGained,subscribersLost",
+    dimensions: "day",
+    sort: "day",
+  });
 
   const col = (name: string) => json.columnHeaders.findIndex((h) => h.name === name);
   const iDay = col("day");

@@ -1,14 +1,84 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ScoreRing from "@/components/ScoreRing";
+import { formatNumber, formatX } from "@/lib/format";
 import { scoreVideo } from "@/lib/seo";
+import { TITLE_FEATURES } from "@/lib/title-features";
+import type { ChannelVideo, VideoKind } from "@/lib/channel-videos";
+import type { PatternsResult } from "@/lib/patterns";
+import type { SearchTerm } from "@/lib/youtube-analytics";
+
+interface LoadedVideo {
+  id: string;
+  title: string;
+  thumbnail: string;
+  views: number;
+  kind?: VideoKind;
+  outlier?: number | null;
+}
 
 export default function OptimizerPage() {
   const [keyword, setKeyword] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [tagsText, setTagsText] = useState("");
+
+  const [channelVideos, setChannelVideos] = useState<ChannelVideo[] | null>(null);
+  const [patterns, setPatterns] = useState<Record<VideoKind, PatternsResult> | null>(null);
+  const [loaded, setLoaded] = useState<LoadedVideo | null>(null);
+  const [terms, setTerms] = useState<SearchTerm[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  function loadVideo(id: string, fromList?: ChannelVideo) {
+    fetch(`/api/video?id=${encodeURIComponent(id)}`)
+      .then(async (r) => {
+        const json = await r.json();
+        if (!r.ok) throw new Error(json.error ?? "No se pudo cargar el vídeo");
+        return json;
+      })
+      .then((v) => {
+        setLoadError(null);
+        setTitle(v.title);
+        setDescription(v.description);
+        setTagsText(v.tags.join(", "));
+        setKeyword("");
+        setTerms(null);
+        setLoaded({
+          id: v.id,
+          title: v.title,
+          thumbnail: v.thumbnail,
+          views: v.views,
+          kind: fromList?.kind,
+          outlier: fromList?.outlier,
+        });
+        // Búsquedas reales que llevan a este vídeo (si hay sesión de Google)
+        return fetch(`/api/channel/search-terms?video=${encodeURIComponent(id)}&days=365`)
+          .then((r) => r.json())
+          .then((json) => {
+            if (!json.connected) return;
+            setTerms(json.terms);
+            if (json.terms[0]) setKeyword(json.terms[0].term);
+          });
+      })
+      .catch((e: Error) => setLoadError(e.message));
+  }
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("video");
+    fetch("/api/channel/analysis")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json) {
+          setChannelVideos(json.videos);
+          setPatterns(json.patterns);
+        }
+        if (id) loadVideo(id, json?.videos.find((v: ChannelVideo) => v.id === id));
+      })
+      .catch(() => {
+        if (id) loadVideo(id);
+      });
+  }, []);
 
   const tags = useMemo(
     () =>
@@ -25,16 +95,43 @@ export default function OptimizerPage() {
   );
 
   const hasInput = Boolean(keyword.trim() || title.trim());
+  const kind: VideoKind = loaded?.kind ?? "long";
+  const channelPatterns = patterns?.[kind];
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <header>
         <h1 className="text-2xl font-bold text-white">Optimizador de vídeos</h1>
         <p className="mt-1 text-sm text-slate-400">
-          Pega el título, la descripción y las etiquetas de tu vídeo y obtén una
-          puntuación SEO con mejoras concretas. Se recalcula mientras escribes.
+          Carga uno de tus vídeos publicados o pega el título, la descripción y las etiquetas.
+          La puntuación se recalcula mientras escribes.
         </p>
       </header>
+
+      <VideoPicker videos={channelVideos} onPick={(v) => loadVideo(v.id, v)} />
+      {loadError && <p className="text-sm text-rose-400">{loadError}</p>}
+
+      {loaded && (
+        <div className="flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={loaded.thumbnail} alt="" className="h-14 w-24 rounded object-cover" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm text-slate-200">{loaded.title}</p>
+            <p className="mt-0.5 text-xs text-slate-500">
+              {formatNumber(loaded.views)} vistas
+              {loaded.outlier != null && <> · {formatX(loaded.outlier)} tus vistas habituales</>}
+            </p>
+          </div>
+          <a
+            href={`https://studio.youtube.com/video/${loaded.id}/edit`}
+            target="_blank"
+            rel="noreferrer"
+            className="shrink-0 rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+          >
+            Editar en YouTube Studio ↗
+          </a>
+        </div>
+      )}
 
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <section className="space-y-5">
@@ -46,6 +143,33 @@ export default function OptimizerPage() {
               className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-600 focus:border-violet-500 focus:outline-none"
             />
           </Field>
+          {terms && terms.length > 0 && (
+            <div>
+              <p className="mb-1.5 text-xs text-slate-500">
+                Búsquedas reales que llevaron a este vídeo (último año). Pulsa una para usarla:
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {terms.slice(0, 10).map((t) => (
+                  <button
+                    key={t.term}
+                    onClick={() => setKeyword(t.term)}
+                    className={`rounded-full px-2.5 py-1 text-xs ${
+                      keyword === t.term
+                        ? "bg-violet-600 text-white"
+                        : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                    }`}
+                  >
+                    {t.term} · {formatNumber(t.views)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {terms && terms.length === 0 && loaded && (
+            <p className="text-xs text-slate-500">
+              Este vídeo no ha recibido vistas desde el buscador de YouTube en el último año.
+            </p>
+          )}
           <Field label={`Título (${title.length}/100)`}>
             <input
               value={title}
@@ -79,6 +203,9 @@ export default function OptimizerPage() {
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 text-center">
             <ScoreRing score={hasInput ? result.score : 0} label="Puntuación SEO" />
           </div>
+          {channelPatterns?.enough && title.trim() && (
+            <ChannelFit title={title} patterns={channelPatterns} />
+          )}
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">
               Comprobaciones
@@ -103,6 +230,105 @@ export default function OptimizerPage() {
           </div>
         </aside>
       </div>
+    </div>
+  );
+}
+
+/** Compara el título con lo que funciona y lo que no en tu propio canal. */
+function ChannelFit({ title, patterns }: { title: string; patterns: PatternsResult }) {
+  const relevant = patterns.features.filter((f) => f.lift >= 1.05 || f.lift <= 0.95);
+  if (relevant.length === 0) return null;
+  return (
+    <div className="rounded-xl border border-violet-500/30 bg-violet-500/5 p-5">
+      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-violet-300">
+        Según tu canal
+      </h2>
+      <ul className="space-y-2.5">
+        {relevant.map((f) => {
+          const has = TITLE_FEATURES.find((t) => t.id === f.id)?.test(title) ?? false;
+          const good = f.lift >= 1.05;
+          const ok = good === has;
+          return (
+            <li key={f.id} className="flex items-start gap-2 text-sm">
+              <span aria-hidden>{ok ? "✅" : "⚠️"}</span>
+              <span className={ok ? "text-slate-300" : "text-slate-200"}>
+                {good ? f.label : `Evitar: ${f.label.toLowerCase()}`}
+                <span className={`ml-1 text-xs ${good ? "text-emerald-400" : "text-rose-400"}`}>
+                  {formatX(f.lift)}
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 text-xs text-slate-500">
+        Multiplicador sobre tus vistas habituales, medido en {patterns.analyzed} vídeos.
+      </p>
+    </div>
+  );
+}
+
+function VideoPicker({
+  videos,
+  onPick,
+}: {
+  videos: ChannelVideo[] | null;
+  onPick: (v: ChannelVideo) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const matches = useMemo(() => {
+    if (!videos) return [];
+    const q = query.trim().toLowerCase();
+    return videos
+      .filter((v) => !q || v.title.toLowerCase().includes(q))
+      .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+      .slice(0, 8);
+  }, [videos, query]);
+
+  return (
+    <div className="relative">
+      <input
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        disabled={!videos}
+        placeholder={
+          videos
+            ? `🔎 Busca entre tus ${formatNumber(videos.length)} vídeos para cargarlo…`
+            : "Cargando tus vídeos…"
+        }
+        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-500 focus:border-violet-500 focus:outline-none disabled:opacity-60"
+      />
+      {open && matches.length > 0 && (
+        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-slate-700 bg-slate-900 shadow-xl">
+          {matches.map((v) => (
+            <li key={v.id}>
+              <button
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  onPick(v);
+                  setOpen(false);
+                  setQuery("");
+                }}
+                className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-slate-800"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={v.thumbnail} alt="" className="h-8 w-14 shrink-0 rounded object-cover" />
+                <span className="min-w-0 flex-1 truncate text-sm text-slate-200">{v.title}</span>
+                <span className="shrink-0 text-xs text-slate-500">
+                  {v.outlier != null ? formatX(v.outlier) : "nuevo"}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
