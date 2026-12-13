@@ -1,5 +1,8 @@
+import { InvalidGrantError } from "./google-auth";
 import { mockChannel, mockDashboard, mockKeywords, mockVideos } from "./mock";
+import { getDailySeries } from "./youtube-analytics";
 import type {
+  AnalyticsStatus,
   ChannelInfo,
   DashboardData,
   DataSource,
@@ -186,18 +189,34 @@ async function fetchChannelById(channelId: string): Promise<ChannelInfo | null> 
   };
 }
 
-export async function getDashboard(): Promise<{
+export async function getDashboard(refreshToken?: string): Promise<{
   source: DataSource;
+  analytics: AnalyticsStatus;
   data: DashboardData;
 }> {
   const channelId = process.env.YOUTUBE_CHANNEL_ID;
-  if (!apiKey() || !channelId) return { source: "mock", data: mockDashboard() };
+  if (!apiKey() || !channelId) {
+    return { source: "mock", analytics: "mock", data: mockDashboard() };
+  }
 
   const channel = await fetchChannelById(channelId);
-  if (!channel) return { source: "mock", data: mockDashboard() };
+  if (!channel) return { source: "mock", analytics: "mock", data: mockDashboard() };
 
-  // Las series diarias reales requieren YouTube Analytics API (OAuth),
-  // así que se derivan series aproximadas a partir de los totales.
+  const topVideos = [...channel.recentVideos].sort((a, b) => b.views - a.views).slice(0, 5);
+
+  // Con sesión de Google: series diarias reales de YouTube Analytics.
+  let analytics: AnalyticsStatus = "estimated";
+  if (refreshToken) {
+    try {
+      const series = await getDailySeries(refreshToken);
+      return { source: "api", analytics: "real", data: { channel, topVideos, ...series } };
+    } catch (err) {
+      analytics = err instanceof InvalidGrantError ? "expired" : "error";
+      console.error("YouTube Analytics no disponible, se usa la estimación:", err);
+    }
+  }
+
+  // Sin sesión: series aproximadas a partir de los totales públicos.
   const mock = mockDashboard();
   const dailyAvg = channel.totalViews / Math.max(365, 1) / 10;
   const viewsSeries = mock.viewsSeries.map((d, i) => ({
@@ -206,6 +225,7 @@ export async function getDashboard(): Promise<{
   }));
   return {
     source: "api",
+    analytics,
     data: {
       channel,
       viewsSeries,
@@ -213,7 +233,7 @@ export async function getDashboard(): Promise<{
         date: d.date,
         value: Math.max(0, Math.round(d.value * 0.005)),
       })),
-      topVideos: [...channel.recentVideos].sort((a, b) => b.views - a.views).slice(0, 5),
+      topVideos,
     },
   };
 }

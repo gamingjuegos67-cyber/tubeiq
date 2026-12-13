@@ -42,3 +42,13 @@ export interface DashboardData {
 }
 
 export type DataSource = "mock" | "api";
+
+/**
+ * De dónde salen las series diarias del dashboard:
+ * - real: YouTube Analytics (sesión de Google iniciada)
+ * - estimated: aproximación a partir de los totales públicos
+ * - expired: la sesión de Google caducó o se revocó (se usa la estimación)
+ * - error: Analytics falló por otro motivo (se usa la estimación)
+ * - mock: datos de ejemplo
+ */
+export type AnalyticsStatus = "real" | "estimated" | "expired" | "error" | "mock";
