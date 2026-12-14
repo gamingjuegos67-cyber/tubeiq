@@ -3,11 +3,54 @@
 import { FormEvent, useMemo, useState } from "react";
 import { formatDate, formatNumber, formatX } from "@/lib/format";
 import type { KeywordIdea } from "@/lib/keyword-ideas";
-import type { NicheMode, NicheResult } from "@/lib/niche";
+import type { NicheMode, NicheResult, NicheVideo } from "@/lib/niche";
+import ForYou from "@/components/ForYou";
+import VideoModal from "@/components/VideoModal";
 
 type Filter = "all" | "questions" | "gaps" | "yours";
 
 export default function ResearchPage() {
+  const [tab, setTab] = useState<"foryou" | "search">("foryou");
+  return (
+    <div className="mx-auto max-w-5xl space-y-6">
+      <header>
+        <h1 className="text-2xl font-bold text-white">Investigar</h1>
+        <p className="mt-1 text-sm text-slate-400">
+          «Para ti» prepara ideas a partir de tu canal sin escribir nada. «Buscar tema» descubre
+          lo que la gente busca de verdad en YouTube, qué búsquedas aún no cubres y quién
+          posiciona en cada una.
+        </p>
+      </header>
+      <div className="flex gap-2">
+        {(
+          [
+            ["foryou", "Para ti"],
+            ["search", "Buscar tema"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setTab(id)}
+            className={`rounded-lg px-4 py-2 text-sm font-medium ${
+              tab === id ? "bg-violet-600 text-white" : "bg-slate-900 text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div hidden={tab !== "foryou"}>
+        <ForYou />
+      </div>
+      <div hidden={tab !== "search"}>
+        <SearchTab />
+      </div>
+    </div>
+  );
+}
+
+function SearchTab() {
+  const [open, setOpen] = useState<NicheVideo | null>(null);
   const [seed, setSeed] = useState("");
   const [ideas, setIdeas] = useState<KeywordIdea[] | null>(null);
   const [meta, setMeta] = useState({ withChannel: false, withTerms: false });
@@ -79,15 +122,7 @@ export default function ResearchPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-white">Investigar nicho</h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Escribe un tema y descubre lo que la gente busca de verdad en YouTube, qué búsquedas aún
-          no cubres y quién posiciona en cada una.
-        </p>
-      </header>
-
+    <div className="space-y-6">
       <form onSubmit={search} className="flex gap-3">
         <input
           value={seed}
@@ -209,12 +244,13 @@ export default function ResearchPage() {
       )}
 
       {nicheError && <p className="text-sm text-rose-400">{nicheError}</p>}
-      {niche && <NicheView result={niche} />}
+      {niche && <NicheView result={niche} onOpen={setOpen} />}
+      {open && <VideoModal video={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }
 
-function NicheView({ result }: { result: NicheResult }) {
+function NicheView({ result, onOpen }: { result: NicheResult; onOpen: (v: NicheVideo) => void }) {
   const s = result.summary;
   const tone = !s ? "" : s.competition < 40 ? "text-emerald-400" : s.competition < 65 ? "text-amber-400" : "text-rose-400";
   const videos =
@@ -271,11 +307,10 @@ function NicheView({ result }: { result: NicheResult }) {
                 <tr key={v.id} className="border-b border-slate-800/60 last:border-0">
                   {result.mode === "ranking" && <td className="py-2.5 pr-3 text-slate-500">{idx + 1}</td>}
                   <td className="max-w-md py-2.5 pr-4">
-                    <a
-                      href={`https://www.youtube.com/watch?v=${v.id}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center gap-3 hover:text-white"
+                    <button
+                      type="button"
+                      onClick={() => onOpen(v)}
+                      className="flex w-full items-center gap-3 text-left hover:text-white"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={v.thumbnail} alt="" className="h-9 w-16 shrink-0 rounded object-cover" />
@@ -283,7 +318,7 @@ function NicheView({ result }: { result: NicheResult }) {
                         <span className="block truncate text-slate-200">{v.title}</span>
                         <span className="block truncate text-xs text-slate-500">{v.channelTitle}</span>
                       </span>
-                    </a>
+                    </button>
                   </td>
                   <td className="py-2.5 pr-4 text-slate-300">{formatNumber(v.views)}</td>
                   <td className={`py-2.5 pr-4 ${v.channelSubs < 10000 ? "text-emerald-400" : "text-slate-400"}`}>

@@ -69,6 +69,13 @@ async function callGemini<T>(
       },
     }),
     cache: "no-store",
+    // sin límite, una petición colgada dejaría la pantalla esperando para siempre
+    signal: AbortSignal.timeout(100_000),
+  }).catch((err: Error) => {
+    if (err.name === "TimeoutError") {
+      throw new AiError("Gemini tardó demasiado en responder. Inténtalo de nuevo.", 503);
+    }
+    throw err;
   });
 
   if (!res.ok) {

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { STATE_COOKIE, buildAuthUrl, oauthConfigured } from "@/lib/google-auth";
+import { NEXT_COOKIE, STATE_COOKIE, buildAuthUrl, oauthConfigured } from "@/lib/google-auth";
 
 // Inicia el inicio de sesión con Google para YouTube Analytics.
 export async function GET(request: NextRequest) {
@@ -14,5 +14,10 @@ export async function GET(request: NextRequest) {
     path: "/",
     maxAge: 600,
   });
+  // ?next=/ruta: vuelve ahí al terminar (solo rutas internas)
+  const next = request.nextUrl.searchParams.get("next");
+  if (next && next.startsWith("/") && !next.startsWith("//")) {
+    response.cookies.set(NEXT_COOKIE, next, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 600 });
+  }
   return response;
 }

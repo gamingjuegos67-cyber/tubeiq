@@ -7,6 +7,7 @@ const NAV = [
   { href: "/", label: "Dashboard", icon: "📊" },
   { href: "/channel", label: "Análisis", icon: "🧠" },
   { href: "/research", label: "Investigar", icon: "💡" },
+  { href: "/pack", label: "Crear vídeo", icon: "🎬" },
   { href: "/keywords", label: "Keywords", icon: "🔍" },
   { href: "/optimizer", label: "Optimizador", icon: "🚀" },
   { href: "/assistant", label: "Asistente IA", icon: "✨" },

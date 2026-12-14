@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import OptimizerSuggestions from "@/components/OptimizerSuggestions";
 import ScoreRing from "@/components/ScoreRing";
 import { formatNumber, formatX } from "@/lib/format";
 import { scoreVideo } from "@/lib/seo";
@@ -8,6 +9,24 @@ import { TITLE_FEATURES } from "@/lib/title-features";
 import type { ChannelVideo, VideoKind } from "@/lib/channel-videos";
 import type { PatternsResult } from "@/lib/patterns";
 import type { SearchTerm } from "@/lib/youtube-analytics";
+
+interface Saved {
+  title: string;
+  description: string;
+  tags: string[];
+}
+
+/** Tema del vídeo a partir del título, para buscar palabras clave. */
+function seedFromTitle(title: string): string {
+  return title
+    .split(/[:|·\-–—(\[]/)[0]
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 4)
+    .join(" ");
+}
 
 interface LoadedVideo {
   id: string;
@@ -30,6 +49,41 @@ export default function OptimizerPage() {
   const [terms, setTerms] = useState<SearchTerm[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // Lo que hay ahora mismo en YouTube, para saber qué ha cambiado y deshacer
+  const [saved, setSaved] = useState<Saved | null>(null);
+  const [undo, setUndo] = useState<Saved | null>(null);
+  const [applying, setApplying] = useState(false);
+  const [applyMsg, setApplyMsg] = useState<{ ok: boolean; text: string; reconnect?: boolean } | null>(null);
+
+  async function apply(patch: Partial<Saved>, label: string) {
+    if (!loaded) return;
+    setApplying(true);
+    setApplyMsg(null);
+    try {
+      const r = await fetch("/api/video", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: loaded.id, ...patch }),
+      });
+      const j = await r.json();
+      if (!r.ok) {
+        setApplyMsg({ ok: false, text: j.error ?? "No se pudo guardar", reconnect: j.reconnect });
+        return;
+      }
+      setUndo(j.before);
+      setSaved(j.after);
+      setTitle(j.after.title);
+      setDescription(j.after.description);
+      setTagsText(j.after.tags.join(", "));
+      setLoaded({ ...loaded, title: j.after.title });
+      setApplyMsg({ ok: true, text: `${label} aplicado en YouTube.` });
+    } catch {
+      setApplyMsg({ ok: false, text: "No se pudo conectar con el servidor" });
+    } finally {
+      setApplying(false);
+    }
+  }
+
   function loadVideo(id: string, fromList?: ChannelVideo) {
     fetch(`/api/video?id=${encodeURIComponent(id)}`)
       .then(async (r) => {
@@ -42,6 +96,9 @@ export default function OptimizerPage() {
         setTitle(v.title);
         setDescription(v.description);
         setTagsText(v.tags.join(", "));
+        setSaved({ title: v.title, description: v.description, tags: v.tags });
+        setUndo(null);
+        setApplyMsg(null);
         setKeyword("");
         setTerms(null);
         setLoaded({
@@ -95,6 +152,19 @@ export default function OptimizerPage() {
   );
 
   const hasInput = Boolean(keyword.trim() || title.trim());
+  const dirty =
+    saved !== null &&
+    (title !== saved.title || description !== saved.description || tags.join("|") !== saved.tags.join("|"));
+  const changedFields = saved
+    ? [
+        title !== saved.title && "título",
+        description !== saved.description && "descripción",
+        tags.join("|") !== saved.tags.join("|") && "etiquetas",
+      ].filter(Boolean)
+    : [];
+  const reconnectHref = loaded
+    ? `/api/auth/google?next=${encodeURIComponent(`/optimizer?video=${loaded.id}`)}`
+    : "/api/auth/google";
   const kind: VideoKind = loaded?.kind ?? "long";
   const channelPatterns = patterns?.[kind];
 
@@ -197,6 +267,77 @@ export default function OptimizerPage() {
               className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-600 focus:border-violet-500 focus:outline-none"
             />
           </Field>
+
+          {loaded && (dirty || undo || applyMsg) && (
+            <div className="sticky bottom-4 z-10 space-y-2 rounded-xl border border-slate-700 bg-slate-900/95 p-4 shadow-xl backdrop-blur">
+              {dirty && (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm text-slate-300">
+                    Cambios sin aplicar: <b className="text-white">{changedFields.join(", ")}</b>
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => {
+                        setTitle(saved!.title);
+                        setDescription(saved!.description);
+                        setTagsText(saved!.tags.join(", "));
+                      }}
+                      disabled={applying}
+                      className="rounded-lg px-3 py-1.5 text-sm text-slate-400 hover:text-slate-200"
+                    >
+                      Descartar
+                    </button>
+                    <button
+                      onClick={() => apply({ title, description, tags }, "Cambio")}
+                      disabled={applying}
+                      className="rounded-lg bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-50"
+                    >
+                      {applying ? "Guardando…" : "Aplicar al vídeo en YouTube"}
+                    </button>
+                  </div>
+                </div>
+              )}
+              {applyMsg && (
+                <p className={`text-sm ${applyMsg.ok ? "text-emerald-400" : "text-rose-400"}`}>
+                  {applyMsg.text}{" "}
+                  {applyMsg.reconnect && (
+                    <a href={reconnectHref} className="font-medium text-violet-300 underline">
+                      Conectar Google con permiso de edición
+                    </a>
+                  )}
+                  {applyMsg.ok && undo && (
+                    <button
+                      onClick={() => apply(undo, "Deshacer")}
+                      disabled={applying}
+                      className="ml-2 font-medium text-violet-300 underline disabled:opacity-50"
+                    >
+                      Deshacer
+                    </button>
+                  )}
+                </p>
+              )}
+            </div>
+          )}
+
+          {(loaded || title.trim()) && (
+            <OptimizerSuggestions
+              key={`${loaded?.id ?? "manual"}:${terms?.[0]?.term ?? ""}`}
+              seed={terms?.[0]?.term ?? seedFromTitle(loaded?.title ?? title)}
+              keyword={keyword}
+              title={title}
+              tags={tags}
+              format={kind === "short" ? "short" : "largo"}
+              canApply={Boolean(loaded)}
+              applying={applying}
+              onKeyword={setKeyword}
+              onAddTags={(add) => {
+                const have = new Set(tags.map((t) => t.toLowerCase()));
+                setTagsText([...tags, ...add.filter((t) => !have.has(t.toLowerCase()))].join(", "));
+              }}
+              onUseTitle={setTitle}
+              onApplyTitle={(t) => apply({ title: t }, "Título")}
+            />
+          )}
         </section>
 
         <aside className="space-y-6">

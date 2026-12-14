@@ -5,7 +5,7 @@ import { keywordIdeas, suggest } from "./keyword-ideas";
 // Las cuatro funciones del asistente. Cada una manda a la IA el resumen
 // real del canal y pide una respuesta con un esquema fijo.
 
-const SYSTEM = `Eres un estratega de YouTube experto en crecimiento y SEO para canales en español.
+export const SYSTEM = `Eres un estratega de YouTube experto en crecimiento y SEO para canales en español.
 Trabajas para el creador de este canal. Reglas:
 - Responde siempre en español neutro, con un tono directo y práctico.
 - Basa cada recomendación en los DATOS DEL CANAL que te doy: cita el dato concreto (un título que funcionó, un patrón, una búsqueda).
@@ -13,15 +13,15 @@ Trabajas para el creador de este canal. Reglas:
 - Los títulos de YouTube tienen un máximo de 100 caracteres. Sigue los patrones de título que funcionan en este canal aunque contradigan consejos genéricos.
 - Nada de clickbait engañoso: el título debe cumplir lo que promete el vídeo.`;
 
-const str = (description?: string): Schema => ({ type: "STRING", ...(description ? { description } : {}) });
-const obj = (properties: Record<string, Schema>, order: string[]): Schema => ({
+export const str = (description?: string): Schema => ({ type: "STRING", ...(description ? { description } : {}) });
+export const obj = (properties: Record<string, Schema>, order: string[]): Schema => ({
   type: "OBJECT",
   properties,
   required: order,
   propertyOrdering: order,
 });
 
-function withContext(ctx: ChannelContext, task: string): string {
+export function withContext(ctx: ChannelContext, task: string): string {
   return `DATOS DEL CANAL\n${ctx.text}\n\nTAREA\n${task}`;
 }
 

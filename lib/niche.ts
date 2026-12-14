@@ -5,7 +5,7 @@ import { yt } from "./youtube";
 // 100 unidades de cuota (de 10.000 al día), así que los resultados se
 // guardan en memoria 6 horas.
 
-export type NicheMode = "ranking" | "outliers";
+export type NicheMode = "ranking" | "outliers" | "shorts";
 
 export interface NicheVideo {
   id: string;
@@ -22,6 +22,12 @@ export interface NicheVideo {
   /** vistas ÷ media de vistas por vídeo del canal */
   outlier: number | null;
   vph: number;
+  likes: number;
+  comments: number;
+  /** (me gusta + comentarios) ÷ vistas, en % */
+  engagement: number;
+  /** media de vistas por vídeo del canal */
+  channelAvgViews: number;
 }
 
 export interface NicheResult {
@@ -69,6 +75,11 @@ export async function researchNiche(query: string, mode: NicheMode): Promise<Nic
     params.order = "viewCount";
     params.publishedAfter = new Date(Date.now() - 90 * 86400000).toISOString();
   }
+  if (mode === "shorts") {
+    params.order = "viewCount";
+    params.videoDuration = "short";
+    params.publishedAfter = new Date(Date.now() - 30 * 86400000).toISOString();
+  }
   const search = await yt<{ items: { id: { videoId?: string } }[] }>("search", params);
   const ids = search.items.map((i) => i.id.videoId).filter(Boolean) as string[];
   if (ids.length === 0) {
@@ -86,8 +97,10 @@ export async function researchNiche(query: string, mode: NicheMode): Promise<Nic
         channelTitle: string;
         publishedAt: string;
         thumbnails?: { medium?: { url: string } };
+        defaultAudioLanguage?: string;
+        defaultLanguage?: string;
       };
-      statistics: { viewCount?: string };
+      statistics: { viewCount?: string; likeCount?: string; commentCount?: string };
       contentDetails: { duration: string };
     }[];
   }>("videos", { part: "snippet,statistics,contentDetails", id: ids.join(",") });
@@ -105,7 +118,12 @@ export async function researchNiche(query: string, mode: NicheMode): Promise<Nic
   // la búsqueda mezcla idiomas: descarta títulos en otros alfabetos
   const otherScript = /[Ѐ-ӿ֐-ۿऀ-ॿ฀-๿぀-ヿ一-鿿가-힯]/;
   const byId = new Map(
-    videoData.items.filter((v) => !otherScript.test(v.snippet.title)).map((v) => [v.id, v])
+    videoData.items.filter((v) => {
+      if (otherScript.test(v.snippet.title)) return false;
+      // si YouTube conoce el idioma del vídeo, solo español
+      const lang = v.snippet.defaultAudioLanguage ?? v.snippet.defaultLanguage;
+      return !lang || lang.toLowerCase().startsWith("es");
+    }).map((v) => [v.id, v])
   );
   const videos: NicheVideo[] = ids
     .map((id) => byId.get(id))
@@ -115,6 +133,8 @@ export async function researchNiche(query: string, mode: NicheMode): Promise<Nic
       const subs = Number(st?.subscriberCount ?? 0);
       const avg = Number(st?.viewCount ?? 0) / Math.max(1, Number(st?.videoCount ?? 0));
       const views = Number(v.statistics.viewCount ?? 0);
+      const likes = Number(v.statistics.likeCount ?? 0);
+      const comments = Number(v.statistics.commentCount ?? 0);
       const hours = Math.max(1, (Date.now() - Date.parse(v.snippet.publishedAt)) / 3600000);
       return {
         id: v.id,
@@ -129,6 +149,10 @@ export async function researchNiche(query: string, mode: NicheMode): Promise<Nic
         viewsPerSub: round1(views / Math.max(1, subs)),
         outlier: avg > 0 ? round1(views / avg) : null,
         vph: round1(views / hours),
+        likes,
+        comments,
+        engagement: views > 0 ? Math.round(((likes + comments) / views) * 1000) / 10 : 0,
+        channelAvgViews: Math.round(avg),
       };
     });
 

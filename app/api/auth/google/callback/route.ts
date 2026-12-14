@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { REFRESH_COOKIE, STATE_COOKIE, exchangeCode } from "@/lib/google-auth";
+import { NEXT_COOKIE, REFRESH_COOKIE, STATE_COOKIE, exchangeCode } from "@/lib/google-auth";
 
 // Google vuelve aquí tras el consentimiento con ?code=...&state=...
 export async function GET(request: NextRequest) {
@@ -20,8 +20,11 @@ export async function GET(request: NextRequest) {
   try {
     const tokens = await exchangeCode(code, request.nextUrl.origin);
     if (!tokens.refresh_token) return fail("error");
-    const res = NextResponse.redirect(new URL("/?auth=ok", request.url));
+    const next = request.cookies.get(NEXT_COOKIE)?.value;
+    const target = next && next.startsWith("/") && !next.startsWith("//") ? next : "/?auth=ok";
+    const res = NextResponse.redirect(new URL(target, request.url));
     res.cookies.delete(STATE_COOKIE);
+    res.cookies.delete(NEXT_COOKIE);
     res.cookies.set(REFRESH_COOKIE, tokens.refresh_token, {
       httpOnly: true,
       sameSite: "lax",

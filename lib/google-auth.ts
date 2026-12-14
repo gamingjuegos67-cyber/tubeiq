@@ -1,13 +1,20 @@
-// OAuth 2.0 de Google para leer YouTube Analytics del canal del usuario.
+// OAuth 2.0 de Google para leer YouTube Analytics del canal del usuario
+// y editar los datos de sus vídeos cuando él lo pide.
 // El refresh token se guarda en una cookie httpOnly del navegador local;
 // no se escribe en disco ni sale de tu máquina salvo hacia Google.
 
 export const REFRESH_COOKIE = "tubeiq_google_rt";
 export const STATE_COOKIE = "tubeiq_oauth_state";
+export const NEXT_COOKIE = "tubeiq_oauth_next";
 
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const SCOPE = "https://www.googleapis.com/auth/yt-analytics.readonly";
+// Analytics (lectura) + YouTube (para aplicar títulos, descripciones y
+// etiquetas a tus vídeos desde el optimizador).
+const SCOPE = [
+  "https://www.googleapis.com/auth/yt-analytics.readonly",
+  "https://www.googleapis.com/auth/youtube.force-ssl",
+].join(" ");
 
 export function oauthConfigured(): boolean {
   return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);

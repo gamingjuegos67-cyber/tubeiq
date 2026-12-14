@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState, type ReactNode } from "react";
+import CopyButton from "@/components/CopyButton";
 import { formatX } from "@/lib/format";
 import type { CoachResult, DescriptionResult, TitleSuggestion, VideoIdea } from "@/lib/ai-tasks";
 
@@ -125,23 +126,6 @@ const input =
   "w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-600 focus:border-violet-500 focus:outline-none";
 const primary =
   "rounded-lg bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-50";
-
-function CopyButton({ text, label = "Copiar" }: { text: string; label?: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        navigator.clipboard.writeText(text);
-        setDone(true);
-        setTimeout(() => setDone(false), 1500);
-      }}
-      className="shrink-0 rounded px-2 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-slate-200"
-    >
-      {done ? "¡Copiado!" : label}
-    </button>
-  );
-}
 
 // ── Coach ──────────────────────────────────────────────────────────────
 

@@ -8,7 +8,8 @@ import { apiKey } from "@/lib/youtube";
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const q = params.get("q")?.trim();
-  const mode: NicheMode = params.get("mode") === "outliers" ? "outliers" : "ranking";
+  const m = params.get("mode");
+  const mode: NicheMode = m === "outliers" || m === "shorts" ? m : "ranking";
   if (!q) return NextResponse.json({ error: "Falta la keyword" }, { status: 400 });
   if (!apiKey()) {
     return NextResponse.json({ error: "Configura YOUTUBE_API_KEY en .env.local" }, { status: 400 });
