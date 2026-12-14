@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import CopyButton from "@/components/CopyButton";
+import PlanButtons from "@/components/PlanButtons";
 import { formatDate, formatNumber, formatX } from "@/lib/format";
 import type { NicheResult, NicheVideo } from "@/lib/niche";
 import type { TitleLint } from "@/lib/title-lint";
@@ -133,6 +134,20 @@ export default function VideoModal({ video: v, onClose }: { video: NicheVideo; o
             label={follow === "done" ? "✓ Siguiendo el canal" : follow === "busy" ? "Añadiendo…" : "Seguir canal (sin límite)"}
           />
           <Action href={packHref(v.title)} internal label="Crear pack con esta idea" />
+        </div>
+        <div className="mt-3">
+          <PlanButtons
+            payload={{
+              fromVideo: {
+                title: v.title,
+                channel: v.channelTitle,
+                views: v.views,
+                outlier: v.outlier,
+                url: `https://www.youtube.com/watch?v=${v.id}`,
+                format: isShort ? "short" : "largo",
+              },
+            }}
+          />
         </div>
         <p className="mt-2 text-xs text-slate-600">
           El remix usa Gemini. «Títulos similares» es una búsqueda de YouTube (~100 unidades de cuota).

@@ -19,7 +19,21 @@ export type Format = "largo" | "short";
 
 const RULES = `
 - Nunca inventes cifras, resultados ni testimonios. Donde haga falta un dato que el creador debe aportar escribe [DATO: qué dato].
-- Un número, un nombre o una fecha concreta valen más que cualquier adjetivo.`;
+- Un número, un nombre o una fecha concreta valen más que cualquier adjetivo.
+- Todo debe ser ORIGINAL de este creador: nunca copies ni parafrasees de cerca títulos, guiones o miniaturas de otros canales. Los vídeos ajenos solo sirven para entender qué patrón funciona.`;
+
+/** Parecido entre dos títulos (0-1) por palabras significativas. */
+export function similarity(a: string, b: string): number {
+  const sig = (t: string) => new Set(words(t).filter((w) => w.length > 2 && !STOP.has(w)));
+  const A = sig(a);
+  const B = sig(b);
+  if (!A.size || !B.size) return 0;
+  const inter = [...A].filter((w) => B.has(w)).length;
+  return inter / Math.min(A.size, B.size);
+}
+
+/** Por encima de esto un título se considera copia del original. */
+export const COPY_THRESHOLD = 0.7;
 
 function voiceBlock(voice?: string) {
   return voice?.trim()
@@ -413,7 +427,9 @@ Adáptalo a ESTE canal sin copiarlo: identifica qué patrón lo hace funcionar (
     idea: string;
   }>({ system: SYSTEM, prompt: withContext(ctx, task), schema, quality: "fast" });
 
+  // fuera los que se parecen demasiado al vídeo original: inspiración, no copia
   const titles = data.titles
+    .filter((t) => similarity(t.title, input.title) < COPY_THRESHOLD)
     .map((t) => ({ ...t, lint: lintTitle(t.title, t.thumb), fit: titleFit(t.title, ctx.lifts) }))
     .sort((a, b) => b.lint.score - a.lint.score);
   return { ...data, titles, model };

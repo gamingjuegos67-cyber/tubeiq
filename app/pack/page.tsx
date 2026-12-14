@@ -2,6 +2,8 @@
 
 import { use, useState, type ReactNode } from "react";
 import CopyButton from "@/components/CopyButton";
+import PlanButtons from "@/components/PlanButtons";
+import ThumbnailMaker from "@/components/ThumbnailMaker";
 import { formatX } from "@/lib/format";
 import type { Beat, PackHook, PackIdea, PackTitle, QueryCheck, ShortCut, ThumbConcept } from "@/lib/pack";
 
@@ -373,6 +375,17 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
                 </div>
               ))}
             </div>
+            {title && (
+              <>
+                <h3 className="mt-6 text-sm font-semibold text-slate-300">Tu miniatura</h3>
+                <p className="mb-2 text-xs text-slate-500">Con el texto del título elegido. Sube tu foto y descárgala.</p>
+                <ThumbnailMaker
+                  key={title.title}
+                  initialText={title.thumb}
+                  fileName={title.title.slice(0, 40).replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}
+                />
+              </>
+            )}
           </Card>
 
           <Card>
@@ -513,6 +526,22 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
           {scriptRes && seoRes && markdown && (
             <Card>
               <SectionTitle n={5} title="Pack listo" hint="Cópialo o descárgalo. ¿Lo grabas o cambias algo? Elige otro título o gancho arriba y reescribe." />
+              <div className="mb-4">
+                <PlanButtons
+                  payload={{
+                    item: {
+                      title: title!.title,
+                      thumb: title!.thumb,
+                      idea,
+                      format,
+                      keyword: keyword || undefined,
+                      notes: markdown,
+                      status: "guion",
+                      source: { type: "pack", label: "Pack completo creado en TubeIQ" },
+                    },
+                  }}
+                />
+              </div>
               <div className="flex flex-wrap gap-2">
                 <CopyButton label="Copiar pack completo" text={markdown} />
                 <button
@@ -566,6 +595,20 @@ function IdeaCard({ idea: i, onPack, disabled }: { idea: PackIdea; onPack: () =>
           {i.searches.length > 0 && (
             <p className="mt-1 text-xs text-slate-500">La gente busca: {i.searches.join(" · ")}</p>
           )}
+          <div className="mt-2">
+            <PlanButtons
+              compact
+              payload={{
+                item: {
+                  title: i.title,
+                  idea: `${i.angle}\nPrueba: ${i.evidence}`,
+                  format: i.format,
+                  keyword: i.keyword,
+                  source: { type: "idea", label: `Idea sugerida (nota ${i.score})` },
+                },
+              }}
+            />
+          </div>
         </div>
         <button
           onClick={onPack}

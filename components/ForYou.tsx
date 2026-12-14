@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import PlanButtons from "@/components/PlanButtons";
 import VideoModal from "@/components/VideoModal";
 import { formatNumber, formatX } from "@/lib/format";
 import type { ForYouResult, RisingChannel } from "@/lib/foryou";
@@ -76,7 +77,7 @@ export default function ForYou() {
             ) : (
               <div className="grid gap-2 sm:grid-cols-2">
                 {data.keywords.map((k) => (
-                  <div key={k.keyword} className="flex items-center gap-3 rounded-lg bg-slate-950 px-3 py-2">
+                  <div key={k.keyword} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-slate-950 px-3 py-2">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm text-slate-200">{k.keyword}</p>
                       <div className="mt-1 h-1.5 rounded bg-slate-800">
@@ -90,6 +91,19 @@ export default function ForYou() {
                     >
                       Pack →
                     </Link>
+                    <div className="w-full">
+                      <PlanButtons
+                        compact
+                        payload={{
+                          item: {
+                            title: k.keyword,
+                            idea: `Vídeo sobre «${k.keyword}»: la gente lo busca (popularidad ${k.popularity}/100) y aún no tienes vídeo.`,
+                            keyword: k.keyword,
+                            source: { type: "keyword", label: `Búsqueda sin cubrir: «${k.keyword}»` },
+                          },
+                        }}
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
