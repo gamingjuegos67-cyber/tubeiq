@@ -73,7 +73,8 @@ async function callGemini<T>(
     signal: AbortSignal.timeout(100_000),
   }).catch((err: Error) => {
     if (err.name === "TimeoutError") {
-      throw new AiError("Gemini tardó demasiado en responder. Inténtalo de nuevo.", 503);
+      // 504: no se reintenta, ya se esperó bastante
+      throw new AiError("Gemini tardó demasiado en responder. Inténtalo de nuevo.", 504);
     }
     throw err;
   });
@@ -89,7 +90,8 @@ async function callGemini<T>(
     if (res.status === 400 && detail.includes("API_KEY_INVALID")) {
       throw new AiError("La clave GEMINI_API_KEY no es válida. Revísala en .env.local.", 400);
     }
-    throw new AiError(`Gemini devolvió ${res.status}`, res.status >= 500 ? 503 : 502);
+    if (res.status >= 500) throw new AiError(BUSY, 503);
+    throw new AiError(`Gemini devolvió un error (${res.status}). Inténtalo de nuevo.`, 502);
   }
 
   const json = (await res.json()) as GeminiResponse;
@@ -107,9 +109,14 @@ async function callGemini<T>(
   }
 }
 
+const BUSY = "Gemini está saturado ahora mismo (los servidores de Google tienen mucha demanda). Inténtalo de nuevo en un minuto.";
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 /**
- * Genera una respuesta JSON con el esquema dado. Si el modelo elegido está
- * saturado (503) o sin cupo (429), lo reintenta con el otro.
+ * Genera una respuesta JSON con el esquema dado. Si Google está saturado
+ * (503) espera unos segundos y reintenta; luego prueba con el otro modelo.
+ * Sin cupo (429) pasa directamente al otro modelo.
  */
 export async function generateJSON<T>(opts: {
   system: string;
@@ -121,14 +128,28 @@ export async function generateJSON<T>(opts: {
     throw new AiError("Añade GEMINI_API_KEY en .env.local y reinicia la app.", 400);
   }
   const quality = opts.quality ?? "best";
-  try {
-    const model = MODELS[quality];
-    return { data: await callGemini<T>(model, opts.system, opts.prompt, opts.schema), model };
-  } catch (err) {
-    // saturado o sin cupo: se prueba con el otro modelo
-    const retry = err instanceof AiError && (err.status === 429 || err.status === 503);
-    if (!retry) throw err;
-    const model = MODELS[quality === "best" ? "fast" : "best"];
-    return { data: await callGemini<T>(model, opts.system, opts.prompt, opts.schema), model };
+  const other: AiQuality = quality === "best" ? "fast" : "best";
+  // intentos: [modelo, espera antes de intentarlo]
+  const plan: [AiQuality, number][] = [
+    [quality, 0],
+    [quality, 2500],
+    [other, 0],
+    [other, 5000],
+  ];
+  let last: unknown;
+  for (const [q, wait] of plan) {
+    // sin cupo en un modelo no sirve esperar: se salta al otro
+    if (last instanceof AiError && last.status === 429 && q === quality) continue;
+    if (wait && last instanceof AiError && last.status === 503) await sleep(wait);
+    else if (wait) continue;
+    const model = MODELS[q];
+    try {
+      return { data: await callGemini<T>(model, opts.system, opts.prompt, opts.schema), model };
+    } catch (err) {
+      last = err;
+      const retry = err instanceof AiError && (err.status === 429 || err.status === 503);
+      if (!retry) throw err;
+    }
   }
+  throw last;
 }
