@@ -108,8 +108,8 @@ async function callGemini<T>(
 }
 
 /**
- * Genera una respuesta JSON con el esquema dado. Si el modelo de calidad
- * está saturado (503) o sin cupo (429), lo reintenta con el rápido.
+ * Genera una respuesta JSON con el esquema dado. Si el modelo elegido está
+ * saturado (503) o sin cupo (429), lo reintenta con el otro.
  */
 export async function generateJSON<T>(opts: {
   system: string;
@@ -125,10 +125,10 @@ export async function generateJSON<T>(opts: {
     const model = MODELS[quality];
     return { data: await callGemini<T>(model, opts.system, opts.prompt, opts.schema), model };
   } catch (err) {
-    const retry =
-      quality === "best" && err instanceof AiError && (err.status === 429 || err.status === 503);
+    // saturado o sin cupo: se prueba con el otro modelo
+    const retry = err instanceof AiError && (err.status === 429 || err.status === 503);
     if (!retry) throw err;
-    const model = MODELS.fast;
+    const model = MODELS[quality === "best" ? "fast" : "best"];
     return { data: await callGemini<T>(model, opts.system, opts.prompt, opts.schema), model };
   }
 }

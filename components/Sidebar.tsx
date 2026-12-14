@@ -13,6 +13,7 @@ const NAV = [
   { href: "/keywords", label: "Keywords", icon: "🔍" },
   { href: "/optimizer", label: "Optimizador", icon: "🚀" },
   { href: "/assistant", label: "Asistente IA", icon: "✨" },
+  { href: "/comments", label: "Comentarios", icon: "💬" },
   { href: "/competitors", label: "Competidores", icon: "🎯" },
 ];
 
