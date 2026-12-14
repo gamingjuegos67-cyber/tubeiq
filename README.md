@@ -7,8 +7,10 @@
 Herramientas SEO y de análisis para creadores de YouTube, al estilo vidIQ,
 pero basadas en **los datos reales de tu propio canal**: qué títulos te
 funcionan, qué vídeos superan tu media, qué búsquedas te traen vistas, dónde
-abandona la gente cada vídeo y qué publicar después, con un asistente de IA
-gratuito.
+abandona la gente cada vídeo y qué publicar después. Con un asistente de IA
+gratuito te prepara el pack completo de cada vídeo (título, miniatura,
+gancho, guion y SEO), lo coloca en tu calendario a tu mejor hora y responde
+tus comentarios.
 
 <p align="center">
   <img src="docs/screenshot-dashboard.png" alt="Dashboard de TubeIQ con estadísticas reales de un canal" width="90%" />
@@ -39,7 +41,14 @@ Curva de **retención** con lecturas automáticas (cuánta gente sigue a los
 similares de YouTube), duración media vista, horas, suscriptores ganados,
 fuentes de tráfico y búsquedas que llevan a ese vídeo.
 
-### 💡 Investigar nicho
+### 💡 Investigar
+- **Para ti**: investigación preparada a partir de tu canal sin escribir
+  nada: palabras clave que aún no cubres, vídeos y Shorts atípicos de tu
+  nicho, tus términos de búsqueda y canales en auge (con botón **Seguir**).
+  Al pulsar un vídeo se abre su detalle (atípico, vistas por hora,
+  interacción, media del canal) con acciones rápidas: remix del título y la
+  miniatura para tu canal, títulos similares que posicionan, seguir el
+  canal, crear el pack, guardar la idea o programarla.
 - **Lo que la gente busca**: unas 150 búsquedas reales del autocompletado de
   YouTube a partir de un tema, sin gastar cuota, con filtros de preguntas,
   búsquedas que aún no cubre ningún vídeo tuyo y búsquedas que ya te traen
@@ -49,10 +58,58 @@ fuentes de tráfico y búsquedas que llevan a ese vídeo.
 - **Vídeos que están explotando** en un tema (últimos 90 días), ordenados por
   cuánto superan lo normal en su canal.
 
+### 🎬 Crear vídeo (pack completo)
+Das una idea o pides **«Sugiéreme ideas»**: propone ideas que vale la pena
+grabar, validadas con el autocompletado de YouTube, tus patrones y los
+vídeos del nicho, y las marca como GRÁBALO, CON CAMBIOS o DESCARTA. Para la
+idea elegida entrega:
+1. **10 títulos con su texto de miniatura**, revisados juntos (longitud en
+   ordenador y móvil, mayúsculas, palabras vagas, que la miniatura no repita
+   el título) y 3 conceptos de miniatura.
+2. **5 ganchos** para los primeros 15 s, cada uno con una de 21 fórmulas,
+   puntuados en concreción, te habla a ti, qué se juega, curiosidad y
+   brevedad.
+3. **Guion por bloques** (gancho, giro, cuerpo, entrega, cierre) con lo que
+   sale en pantalla, duración estimada, capítulos y 3 Shorts.
+4. **SEO**: descripción con capítulos, etiquetas, hashtags, comentario
+   fijado y prueba de que las búsquedas objetivo están en el título y en
+   las 2 primeras líneas.
+5. **Boceto de miniatura** 1280×720 descargable con tu foto y el texto.
+
+Nunca inventa cifras (deja `[DATO: …]` para que pongas las tuyas) y nunca
+copia títulos, guiones ni miniaturas de otros canales. Puedes guardar un
+perfil de **tu voz** para que el guion suene a ti. Método de título, gancho
+y guion adaptado de
+[youtube-agent-skill](https://github.com/jakeschincariol/youtube-agent-skill)
+(MIT).
+
+### 📅 Calendario y ⏱️ Programadas
+- **Calendario**: vista de mes con lo publicado y lo planificado, y vista
+  **tablero** (idea → guion → grabado → programado). Arrastra para mover.
+  Panel de **ideas guardadas**.
+- **Programar con un clic** desde Investigar, Crear vídeo o un informe: lo
+  coloca en el próximo hueco libre de tus **mejores días y hora**,
+  calculados con tus vídeos (por separado para vídeos largos y Shorts).
+  Si la idea sale de un vídeo de otro canal, la IA escribe un título y una
+  idea originales para ti.
+- **Programadas**: informes que se actualizan solos (cada día o cada
+  semana): pulso semanal del canal, vídeos en auge, creadores en auge,
+  seguimiento de competidores y vacíos de contenido.
+
 ### 🔍 Keywords y 🚀 Optimizador
 Puntuación SEO en vivo con 13 comprobaciones. El optimizador carga
 cualquiera de tus vídeos publicados, propone como keyword la búsqueda que
 más vistas le trae y te dice qué encaja con los patrones de tu canal.
+Sugiere **palabras clave** reales y **10 títulos** con IA, y aplica el
+título, la descripción o las etiquetas **directamente al vídeo en YouTube**,
+con opción de deshacer.
+
+### 💬 Comentarios
+Bandeja con los comentarios que aún no has respondido (filtro de
+preguntas y por vídeo). La IA sugiere respuestas cortas en tu tono y, si la
+solución está en otro vídeo tuyo, añade el **enlace** (solo elige entre tus
+vídeos relacionados, nunca inventa). Editas, envías una a una o en bloque, o
+ignoras el spam. Nada se publica sin que pulses «Enviar».
 
 ### ✨ Asistente IA (Gemini, plan gratuito)
 La IA recibe un resumen real de tu canal (atípicos, patrones, búsquedas,
@@ -137,10 +194,12 @@ Necesario para todo lo que usa datos reales.
    > Tu Channel ID está en YouTube Studio → Configuración → Canal →
    > Configuración avanzada, o en [esta página](https://www.youtube.com/account_advanced).
 
-### 6. (Recomendado) Conectar YouTube Analytics
+### 6. (Recomendado) Conectar tu cuenta de Google
 
 Activa las vistas diarias reales, las búsquedas que te traen vistas, la
-retención, el tráfico y los datos privados que usa el asistente IA.
+retención, el tráfico y los datos privados que usa el asistente IA. También
+da permiso para **editar tus vídeos y responder comentarios** desde TubeIQ
+(solo cuando tú lo pulsas).
 
 1. En el mismo proyecto de Google Cloud, habilita **YouTube Analytics API**.
 2. En **Google Auth Platform** (pantalla de consentimiento de OAuth):
@@ -164,6 +223,11 @@ retención, el tráfico y los datos privados que usa el asistente IA.
 
 5. Reinicia la app y pulsa **Conectar YouTube Analytics** en el Dashboard.
 
+> Si te conectaste con una versión anterior de TubeIQ, vuelve a conectar:
+> el permiso de edición (`youtube.force-ssl`) es nuevo. El Optimizador y
+> Comentarios muestran el enlace para hacerlo y te devuelven a la misma
+> página.
+
 > Mientras la app de Google esté en modo **Prueba**, Google caduca la
 > conexión a los 7 días: TubeIQ te avisará y solo tendrás que volver a pulsar
 > Conectar. La sesión se guarda en una cookie de tu navegador, no en un
@@ -179,10 +243,11 @@ retención, el tráfico y los datos privados que usa el asistente IA.
    GEMINI_API_KEY=tu_clave_aqui
    ```
 
-Por defecto usa `gemini-flash-latest` para coach, ideas y títulos (de 30 a
-60 s por respuesta) y `gemini-flash-lite-latest` para descripciones (unos
-segundos). Si el modelo principal está saturado o agotas su cupo, TubeIQ usa
-el rápido automáticamente. Puedes cambiarlos con `GEMINI_MODEL` y
+Por defecto usa `gemini-flash-latest` para coach, ideas, títulos, el pack y
+las respuestas a comentarios (de 30 a 60 s en las tareas largas) y
+`gemini-flash-lite-latest` para descripciones, SEO y remix (unos segundos).
+Si un modelo está saturado o agotas su cupo, TubeIQ prueba con el otro
+automáticamente. Puedes cambiarlos con `GEMINI_MODEL` y
 `GEMINI_FAST_MODEL`.
 
 > En el plan gratuito, Google puede usar lo que se envía (títulos y
@@ -211,6 +276,11 @@ no repetir consultas.
 | Seguir un competidor por @handle o enlace | 1 unidad | — |
 | Seguir un competidor por nombre (búsqueda) | ~100 unidades | — |
 | Búsqueda en Keywords | ~800 unidades (8 variantes × 100) | 5 min |
+| Investigar → Para ti (por tema) | ~200 unidades | 6 h |
+| Títulos similares (detalle de un vídeo) | ~100 unidades | 6 h |
+| Leer comentarios | 1 unidad por cada 100 | 5 min |
+| Aplicar cambios a un vídeo | ~51 unidades | — |
+| Enviar una respuesta a un comentario | ~50 unidades | — |
 
 YouTube Analytics y Gemini tienen sus propias cuotas, aparte de esta.
 
@@ -218,9 +288,16 @@ YouTube Analytics y Gemini tienen sus propias cuotas, aparte de esta.
 
 - **`.env.local`**: tus claves. Nunca se sube a git.
 - **`data/competitors.json`**: los competidores que sigues y su historial
-  diario. Se guarda en tu PC y está en `.gitignore`. La foto de cada día se
-  toma cuando abres la página de Competidores, así que el crecimiento
-  aparece a partir del segundo día que la abras.
+  diario. La foto de cada día se toma cuando abres la página de
+  Competidores, así que el crecimiento aparece a partir del segundo día que
+  la abras.
+- **`data/planner.json`**: ideas guardadas y vídeos del calendario.
+- **`data/reports.json`**: frecuencia y último resultado de cada informe
+  programado.
+- **`data/comments.json`**: comentarios ya respondidos o ignorados.
+- **Tu voz** (perfil para el guion) se guarda solo en tu navegador.
+
+Toda la carpeta `data/` está en `.gitignore` y no sale de tu PC.
 
 ## Limitaciones conocidas
 
@@ -228,7 +305,14 @@ YouTube Analytics y Gemini tienen sus propias cuotas, aparte de esta.
   popularidad del autocompletado es relativa y la puntuación de Keywords es
   una estimación.
 - La búsqueda de YouTube no permite filtrar por idioma de forma estricta:
-  en "Vídeos que están explotando" pueden salir vídeos en inglés.
+  TubeIQ descarta los vídeos marcados en otro idioma, pero se pueden colar
+  algunos.
+- TubeIQ **planifica pero no sube vídeos**: para publicar a la hora del
+  calendario, sube el vídeo en YouTube Studio y prográmalo con esa fecha.
+- Los informes programados se generan cuando abres la página Programadas y
+  les toca; no corren con la app cerrada.
+- YouTube puede retener para revisión las respuestas a comentarios que
+  llevan enlaces.
 - El autocompletado es un servicio no oficial de Google y puede cambiar o
   limitar peticiones.
 - Las horas de publicación del análisis se calculan con la zona horaria del
@@ -248,13 +332,17 @@ app/
   page.tsx                 # Dashboard
   channel/page.tsx         # Análisis: patrones, atípicos, búsquedas, tráfico
   video/[id]/page.tsx      # Retención, tráfico y búsquedas de un vídeo
-  research/page.tsx        # Investigar nicho
+  research/page.tsx        # Investigar: Para ti y buscar tema
+  pack/page.tsx            # Crear vídeo: pack completo
+  calendar/page.tsx        # Calendario y tablero
+  scheduled/page.tsx       # Informes programados
+  comments/page.tsx        # Bandeja de comentarios
   keywords/page.tsx        # Investigación de keywords
   optimizer/page.tsx       # Optimizador SEO de vídeos
   assistant/page.tsx       # Asistente IA
   competitors/page.tsx     # Competidores con historial
   api/                     # Rutas de API (auth de Google, canal, vídeo, IA…)
-components/                # Sidebar, gráficas (retención, tráfico, sparkline)
+components/                # Sidebar, gráficas, detalle de vídeo, miniatura, botones de programar
 lib/
   youtube.ts               # YouTube Data API (o datos de ejemplo)
   youtube-analytics.ts     # YouTube Analytics: series, retención, tráfico
@@ -267,6 +355,14 @@ lib/
   ai.ts                    # Cliente de Gemini
   ai-context.ts            # Resumen del canal para la IA
   ai-tasks.ts              # Coach, ideas, títulos y descripción
+  pack.ts                  # Pack completo: ideas, empaquetado, guion, SEO, remix
+  hooks.ts                 # Puntuador de ganchos (21 fórmulas)
+  title-lint.ts            # Revisor de título + miniatura
+  foryou.ts                # Investigación «Para ti»
+  planner.ts               # Calendario, ideas guardadas y mejor horario
+  reports.ts               # Informes programados
+  comments.ts              # Comentarios: pendientes, respuestas y envío
+  youtube-write.ts         # Aplicar título, descripción y etiquetas
   seo.ts                   # Puntuación SEO (13 comprobaciones)
 docs/                      # Banner y capturas para este README
 ```
