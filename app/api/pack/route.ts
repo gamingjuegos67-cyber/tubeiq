@@ -5,7 +5,7 @@ import { REFRESH_COOKIE } from "@/lib/google-auth";
 import { packaging, remix, script, seo, suggestIdeas, type Format } from "@/lib/pack";
 
 // Pack completo por etapas. POST { stage: "suggest" | "packaging" | "script" | "seo" | "remix", ...datos }
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 interface Body {
   stage?: string;

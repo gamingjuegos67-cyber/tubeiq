@@ -245,6 +245,81 @@ export interface ShortCut {
 export const mmss = (s: number) =>
   `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
+interface WordPlan {
+  gancho: number;
+  giro: number;
+  body: number;
+  bodyBlocks: number;
+  entrega: number;
+  cierre: number;
+}
+
+/** Reparte las palabras del guion entre los bloques. */
+function wordBudget(short: boolean, target: number): WordPlan {
+  if (short) return { gancho: 20, giro: 15, body: 40, bodyBlocks: 1, entrega: 25, cierre: 12 };
+  const gancho = 40;
+  const giro = Math.round(clamp(target * 0.06, 50, 120));
+  const entrega = Math.round(clamp(target * 0.12, 80, 400));
+  const cierre = 35;
+  const rest = Math.max(200, target - gancho - giro - entrega - cierre);
+  // un bloque de cuerpo cada ~1,5 min (225 palabras), entre 3 y 12
+  const bodyBlocks = Math.round(clamp(rest / 225, 3, 12));
+  return { gancho, giro, body: Math.round(rest / bodyBlocks), bodyBlocks, entrega, cierre };
+}
+
+/** Reescribe más largos los bloques que se quedaron cortos (en el sitio). */
+async function lengthen(
+  ctx: ChannelContext,
+  input: PackInput & { title: string },
+  beats: Omit<Beat, "start" | "seconds">[],
+  plan: WordPlan,
+  missing: number
+) {
+  const goal = (b: { section: string }) =>
+    b.section === "cuerpo" ? plan.body : b.section === "entrega" ? plan.entrega : b.section === "giro" ? plan.giro : 0;
+  const short = beats
+    .map((b, i) => ({ i, b, have: words(b.say).length, want: goal(b) }))
+    .filter((x) => x.want && x.have < x.want * 0.9);
+  if (!short.length) return;
+  // reparte lo que falta entre los bloques cortos, sin pasarse del doble
+  const extra = Math.ceil(missing / short.length);
+  const task = `Este guion para el vídeo "${input.title}" se ha quedado corto. Reescribe SOLO los bloques indicados para que sean más largos: más detalle, los pasos completos, ejemplos concretos, errores típicos y cómo evitarlos, y transiciones naturales. Mantén el tono, lo que ya dicen y el orden. Nada de relleno ni repeticiones.
+${input.notes ? `Notas del creador: ${input.notes}
+` : ""}
+Guion completo (para contexto):
+${beats.map((b, i) => `[${i}] ${b.section} — ${b.label}: ${b.say}`).join("\n")}
+
+Bloques a alargar:
+${short.map((x) => `- índice ${x.i} («${x.b.label}»): tiene ${x.have} palabras, escribe unas ${Math.max(x.want, x.have + extra)}`).join("\n")}
+Devuelve cada bloque con su índice, el nuevo "say" y el "onScreen" actualizado.${RULES}${voiceBlock(input.voice)}`;
+  const schema: Schema = obj(
+    {
+      beats: {
+        type: "ARRAY",
+        items: obj({ index: { type: "INTEGER" }, say: str(), onScreen: str() }, ["index", "say", "onScreen"]),
+      },
+    },
+    ["beats"]
+  );
+  try {
+    const { data } = await generateJSON<{ beats: { index: number; say: string; onScreen: string }[] }>({
+      system: SYSTEM,
+      prompt: withContext(ctx, task),
+      schema,
+    });
+    for (const r of data.beats) {
+      const b = beats[r.index];
+      // solo se acepta si de verdad es más largo
+      if (b && short.some((x) => x.i === r.index) && words(r.say).length > words(b.say).length) {
+        b.say = r.say;
+        if (r.onScreen.trim()) b.onScreen = r.onScreen;
+      }
+    }
+  } catch {
+    // si falla la segunda pasada, se queda el guion que ya hay
+  }
+}
+
 export async function script(
   ctx: ChannelContext,
   input: PackInput & { title: string; hook: string; minutes?: number }
@@ -252,17 +327,18 @@ export async function script(
   const short = input.format === "short";
   const minutes = short ? 0.75 : clamp(input.minutes ?? 8, 3, 30);
   const targetWords = Math.round(minutes * WPM);
+  const plan = wordBudget(short, targetWords);
   const task = `Escribe el guion completo de este vídeo ${short ? "Short (vertical, 30-55 s)" : "largo"} para decirlo a cámara.
 Título: "${input.title}"
 Idea: ${input.idea}
 Gancho elegido (empieza exactamente con él): "${input.hook}"
-${input.notes ? `Notas del creador: ${input.notes}\n` : ""}Extensión objetivo: unas ${targetWords} palabras habladas (${WPM} palabras por minuto).
-Estructura por bloques, en este orden:
-1. gancho: el gancho elegido, palabra por palabra.
-2. giro${short ? " (una frase)" : " (de 0:15 a 0:45)"}: por qué quedarse; nada de «hola, bienvenidos» ni pedir la suscripción.
-3. cuerpo: ${short ? "1-2 bloques" : "4-7 bloques"}, cada uno con una idea, un ejemplo concreto y una mini-recompensa que empuje al siguiente.
-4. entrega: cumple la promesa del título de forma explícita.
-5. cierre: una sola petición (un vídeo siguiente o un comentario), sin despedidas largas.
+${input.notes ? `Notas del creador: ${input.notes}\n` : ""}Duración: ${short ? "30-55 segundos" : `${minutes} minutos`}. Extensión OBLIGATORIA: unas ${targetWords} palabras habladas en total (${WPM} palabras por minuto). Un guion más corto no sirve: escribe todo lo que se dice, palabra por palabra, no un resumen.
+Estructura por bloques, en este orden, con estas palabras aproximadas en "say":
+1. gancho (~${plan.gancho} palabras): empieza con el gancho elegido, palabra por palabra.
+2. giro (~${plan.giro} palabras): por qué quedarse; nada de «hola, bienvenidos» ni pedir la suscripción.
+3. cuerpo: ${plan.bodyBlocks} bloques de ~${plan.body} palabras cada uno, cada uno con una idea, los pasos o el razonamiento completos, un ejemplo concreto y una mini-recompensa que empuje al siguiente.
+4. entrega (~${plan.entrega} palabras): cumple la promesa del título de forma explícita.
+5. cierre (~${plan.cierre} palabras): una sola petición (un vídeo siguiente o un comentario), sin despedidas largas.
 En cada bloque: label (título corto del bloque, sirve como capítulo), say (lo que se dice, natural, frases cortas) y onScreen (qué se ve: B-roll, pantalla, texto en pantalla).
 ${short ? "" : "Además, 3 Shorts que salgan de este guion: cada uno con un título, una primera frase NUEVA que funcione sin contexto, el bloque del que sale y por qué."}${RULES}${voiceBlock(input.voice)}`;
 
@@ -287,6 +363,16 @@ ${short ? "" : "Además, 3 Shorts que salgan de este guion: cada uno con un tít
     prompt: withContext(ctx, task),
     schema,
   });
+
+  // Los modelos se quedan cortos con los guiones largos: si falta más de un
+  // 8 %, se alargan los bloques que se quedaron por debajo de su objetivo.
+  if (!short) {
+    for (let pass = 0; pass < 2; pass++) {
+      const total = data.beats.reduce((n, b) => n + words(b.say).length, 0);
+      if (total >= targetWords * 0.92) break;
+      await lengthen(ctx, input, data.beats, plan, targetWords - total);
+    }
+  }
 
   let t = 0;
   const beats: Beat[] = data.beats.map((b) => {
@@ -314,7 +400,7 @@ ${short ? "" : "Además, 3 Shorts que salgan de este guion: cada uno con un tít
     if (chapters.length < 3) chapters = [];
   }
 
-  return { beats, runtime, wordCount, chapters, shorts: short ? [] : data.shorts.slice(0, 3), model };
+  return { beats, runtime, wordCount, targetSeconds: Math.round(minutes * 60), chapters, shorts: short ? [] : data.shorts.slice(0, 3), model };
 }
 
 // ── 4. SEO ──────────────────────────────────────────────────────────────

@@ -24,6 +24,7 @@ interface ScriptRes {
   beats: Beat[];
   runtime: number;
   wordCount: number;
+  targetSeconds?: number;
   chapters: { start: number; title: string }[];
   shorts: ShortCut[];
 }
@@ -430,7 +431,7 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
               <SectionTitle
                 n={3}
                 title="Guion"
-                hint={`${scriptRes.wordCount} palabras · unos ${mmss(scriptRes.runtime)} a 150 palabras por minuto. Lo que va entre [DATO: …] lo pones tú: la IA no inventa cifras.`}
+                hint={`${scriptRes.wordCount} palabras · unos ${mmss(scriptRes.runtime)}${scriptRes.targetSeconds ? ` de los ${mmss(scriptRes.targetSeconds)} que pediste` : ""} a 150 palabras por minuto. Lo que va entre [DATO: …] lo pones tú: la IA no inventa cifras.`}
               />
               <div className="space-y-3">
                 {scriptRes.beats.map((b, i) => (
