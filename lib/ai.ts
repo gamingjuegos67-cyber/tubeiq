@@ -50,7 +50,8 @@ async function callGemini<T>(
   model: string,
   system: string,
   prompt: string,
-  schema: Schema
+  schema: Schema,
+  timeoutMs = 100_000
 ): Promise<T> {
   const res = await fetch(`${GEMINI_URL}/${model}:generateContent`, {
     method: "POST",
@@ -70,13 +71,14 @@ async function callGemini<T>(
     }),
     cache: "no-store",
     // sin límite, una petición colgada dejaría la pantalla esperando para siempre
-    signal: AbortSignal.timeout(100_000),
+    signal: AbortSignal.timeout(timeoutMs),
   }).catch((err: Error) => {
     if (err.name === "TimeoutError") {
       // 504: no se reintenta, ya se esperó bastante
       throw new AiError("Gemini tardó demasiado en responder. Inténtalo de nuevo.", 504);
     }
-    throw err;
+    // fallo de red (conexión cortada, reposo del equipo…): se trata como saturado y se reintenta
+    throw new AiError("No se pudo conectar con Gemini. Revisa tu conexión e inténtalo de nuevo.", 503);
   });
 
   if (!res.ok) {
@@ -123,6 +125,8 @@ export async function generateJSON<T>(opts: {
   prompt: string;
   schema: Schema;
   quality?: AiQuality;
+  /** espera máxima del primer modelo; si no responde, se pasa al otro */
+  timeoutMs?: number;
 }): Promise<{ data: T; model: string }> {
   if (!aiConfigured()) {
     throw new AiError("Añade GEMINI_API_KEY en .env.local y reinicia la app.", 400);
@@ -138,16 +142,19 @@ export async function generateJSON<T>(opts: {
   ];
   let last: unknown;
   for (const [q, wait] of plan) {
-    // sin cupo en un modelo no sirve esperar: se salta al otro
-    if (last instanceof AiError && last.status === 429 && q === quality) continue;
+    // sin cupo o colgado en un modelo no sirve esperar: se salta al otro
+    if (last instanceof AiError && (last.status === 429 || last.status === 504) && q === quality) continue;
     if (wait && last instanceof AiError && last.status === 503) await sleep(wait);
     else if (wait) continue;
     const model = MODELS[q];
     try {
-      return { data: await callGemini<T>(model, opts.system, opts.prompt, opts.schema), model };
+      const timeout = q === quality ? opts.timeoutMs : undefined;
+      return { data: await callGemini<T>(model, opts.system, opts.prompt, opts.schema, timeout), model };
     } catch (err) {
       last = err;
-      const retry = err instanceof AiError && (err.status === 429 || err.status === 503);
+      // un tiempo agotado solo se reintenta (con el otro modelo) si era el corto
+      const timedOut = err instanceof AiError && err.status === 504 && q === quality && Boolean(opts.timeoutMs);
+      const retry = timedOut || (err instanceof AiError && (err.status === 429 || err.status === 503));
       if (!retry) throw err;
     }
   }

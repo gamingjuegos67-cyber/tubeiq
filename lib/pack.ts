@@ -267,57 +267,166 @@ function wordBudget(short: boolean, target: number): WordPlan {
   return { gancho, giro, body: Math.round(rest / bodyBlocks), bodyBlocks, entrega, cierre };
 }
 
-/** Reescribe más largos los bloques que se quedaron cortos (en el sitio). */
-async function lengthen(
-  ctx: ChannelContext,
-  input: PackInput & { title: string },
-  beats: Omit<Beat, "start" | "seconds">[],
-  plan: WordPlan,
-  missing: number
-) {
-  const goal = (b: { section: string }) =>
-    b.section === "cuerpo" ? plan.body : b.section === "entrega" ? plan.entrega : b.section === "giro" ? plan.giro : 0;
-  const short = beats
-    .map((b, i) => ({ i, b, have: words(b.say).length, want: goal(b) }))
-    .filter((x) => x.want && x.have < x.want * 0.9);
-  if (!short.length) return;
-  // reparte lo que falta entre los bloques cortos, sin pasarse del doble
-  const extra = Math.ceil(missing / short.length);
-  const task = `Este guion para el vídeo "${input.title}" se ha quedado corto. Reescribe SOLO los bloques indicados para que sean más largos: más detalle, los pasos completos, ejemplos concretos, errores típicos y cómo evitarlos, y transiciones naturales. Mantén el tono, lo que ya dicen y el orden. Nada de relleno ni repeticiones.
-${input.notes ? `Notas del creador: ${input.notes}
-` : ""}
-Guion completo (para contexto):
-${beats.map((b, i) => `[${i}] ${b.section} — ${b.label}: ${b.say}`).join("\n")}
+type Draft = Omit<Beat, "start" | "seconds">;
 
-Bloques a alargar:
-${short.map((x) => `- índice ${x.i} («${x.b.label}»): tiene ${x.have} palabras, escribe unas ${Math.max(x.want, x.have + extra)}`).join("\n")}
-Devuelve cada bloque con su índice, el nuevo "say" y el "onScreen" actualizado.${RULES}${voiceBlock(input.voice)}`;
+const SHORTS_SCHEMA = {
+  type: "ARRAY",
+  items: obj({ title: str(), firstLine: str(), fromBeat: str(), why: str() }, ["title", "firstLine", "fromBeat", "why"]),
+} as Schema;
+
+function header(input: PackInput & { title: string; hook: string }) {
+  return `Título: "${input.title}"
+Idea: ${input.idea}
+Gancho elegido: "${input.hook}"
+${input.notes ? `Notas del creador: ${input.notes}\n` : ""}`;
+}
+
+/** Short: cabe en una sola llamada. */
+async function shortScript(ctx: ChannelContext, input: PackInput & { title: string; hook: string }) {
+  const task = `Escribe el guion completo de este Short (vertical, 30-55 s, unas 110 palabras) para decirlo a cámara.
+${header(input)}Bloques en orden: gancho (empieza con el gancho elegido, palabra por palabra), giro (una frase de por qué quedarse), cuerpo (1-2 bloques con un ejemplo concreto), entrega (cumple la promesa del título) y cierre (una sola petición).
+En cada bloque: label (título corto), say (lo que se dice, natural, frases cortas) y onScreen (qué se ve).${RULES}${voiceBlock(input.voice)}`;
   const schema: Schema = obj(
     {
       beats: {
         type: "ARRAY",
-        items: obj({ index: { type: "INTEGER" }, say: str(), onScreen: str() }, ["index", "say", "onScreen"]),
+        items: obj(
+          { section: { type: "STRING", enum: [...SECTIONS] }, label: str(), say: str(), onScreen: str() },
+          ["section", "label", "say", "onScreen"]
+        ),
       },
     },
     ["beats"]
   );
-  try {
-    const { data } = await generateJSON<{ beats: { index: number; say: string; onScreen: string }[] }>({
+  const { data, model } = await generateJSON<{ beats: Draft[] }>({ system: SYSTEM, prompt: withContext(ctx, task), schema });
+  return { beats: data.beats, shorts: [] as ShortCut[], model };
+}
+
+interface OutlineBeat {
+  section: Beat["section"];
+  label: string;
+  points: string;
+  onScreen: string;
+}
+
+/**
+ * Vídeo largo en dos pasos para no pasar del tiempo límite de Gemini:
+ * 1) el esquema (bloques, qué cuenta cada uno y Shorts), que es corto;
+ * 2) el texto de los bloques, escrito por partes en paralelo.
+ */
+async function longScript(
+  ctx: ChannelContext,
+  input: PackInput & { title: string; hook: string },
+  minutes: number,
+  plan: WordPlan
+) {
+  const outlineTask = `Haz el ESQUEMA del guion de este vídeo largo de ${minutes} minutos (no escribas aún el texto hablado).
+${header(input)}Bloques, en este orden:
+1. gancho: el gancho elegido.
+2. giro: por qué quedarse; nada de «hola, bienvenidos» ni pedir la suscripción.
+3. cuerpo: EXACTAMENTE ${plan.bodyBlocks} bloques, cada uno con una idea o paso, en un orden que empuje al siguiente.
+4. entrega: cumple la promesa del título de forma explícita.
+5. cierre: una sola petición (un vídeo siguiente o un comentario).
+En cada bloque: label (título corto, sirve como capítulo), points (2-4 frases con lo que cuenta: pasos, ejemplo concreto, mini-recompensa) y onScreen (qué se ve: B-roll, pantalla, texto en pantalla).
+Además, 3 Shorts que salgan de este vídeo: título, una primera frase NUEVA que funcione sin contexto, el bloque del que sale y por qué.${RULES}`;
+  const outlineSchema: Schema = obj(
+    {
+      beats: {
+        type: "ARRAY",
+        items: obj(
+          { section: { type: "STRING", enum: [...SECTIONS] }, label: str(), points: str(), onScreen: str() },
+          ["section", "label", "points", "onScreen"]
+        ),
+      },
+      shorts: SHORTS_SCHEMA,
+    },
+    ["beats", "shorts"]
+  );
+  const { data: outline, model } = await generateJSON<{ beats: OutlineBeat[]; shorts: ShortCut[] }>({
+    system: SYSTEM,
+    prompt: withContext(ctx, outlineTask),
+    schema: outlineSchema,
+    timeoutMs: 45_000,
+  });
+
+  const goal = (b: OutlineBeat) =>
+    ({ gancho: plan.gancho, giro: plan.giro, cuerpo: plan.body, entrega: plan.entrega, cierre: plan.cierre })[b.section];
+  const map = outline.beats.map((b, i) => `[${i}] ${b.section} — ${b.label}: ${b.points}`).join("\n");
+
+  // grupos de ~600 palabras para que cada llamada termine rápido
+  const groups: number[][] = [];
+  let cur: number[] = [];
+  let size = 0;
+  outline.beats.forEach((b, i) => {
+    if (cur.length && size + goal(b) > 650) {
+      groups.push(cur);
+      cur = [];
+      size = 0;
+    }
+    cur.push(i);
+    size += goal(b);
+  });
+  if (cur.length) groups.push(cur);
+
+  const writeSchema: Schema = obj(
+    { beats: { type: "ARRAY", items: obj({ index: { type: "INTEGER" }, say: str() }, ["index", "say"]) } },
+    ["beats"]
+  );
+  const says: string[] = outline.beats.map(() => "");
+
+  async function write(group: number[], retry: boolean) {
+    const want = group.map((i) => `- [${i}] «${outline.beats[i].label}»: unas ${goal(outline.beats[i])} palabras`).join("\n");
+    const task = `Escribe el texto hablado (palabra por palabra, para decirlo a cámara) de algunos bloques de este guion de ${minutes} minutos.
+${header(input)}
+Esquema completo (para que el texto encaje con lo de antes y lo de después):
+${map}
+
+Escribe SOLO estos bloques, con su extensión:
+${want}
+${group.includes(0) ? "El bloque [0] empieza exactamente con el gancho elegido, palabra por palabra.\n" : ""}Frases cortas y naturales, con los pasos completos, ejemplos concretos y transiciones al siguiente bloque. Nada de relleno ni repeticiones. No saludes ni te despidas salvo en el cierre.${retry ? "\nIMPORTANTE: la versión anterior se quedó corta; respeta la extensión pedida en cada bloque." : ""}${RULES}${voiceBlock(input.voice)}`;
+    const { data } = await generateJSON<{ beats: { index: number; say: string }[] }>({
       system: SYSTEM,
       prompt: withContext(ctx, task),
-      schema,
+      schema: writeSchema,
+      // el modelo rápido escribe 600 palabras en segundos y sigue bien la extensión
+      quality: "fast",
+      timeoutMs: 60_000,
     });
-    for (const r of data.beats) {
-      const b = beats[r.index];
-      // solo se acepta si de verdad es más largo
-      if (b && short.some((x) => x.i === r.index) && words(r.say).length > words(b.say).length) {
-        b.say = r.say;
-        if (r.onScreen.trim()) b.onScreen = r.onScreen;
-      }
-    }
-  } catch {
-    // si falla la segunda pasada, se queda el guion que ya hay
+    return data.beats.filter((b) => group.includes(b.index));
   }
+
+  let failed = 0;
+  let lastErr: unknown;
+  await Promise.all(
+    groups.map(async (group) => {
+      const first = await write(group, false).catch((err) => {
+        failed++;
+        lastErr = err;
+        return null;
+      });
+      if (!first) return;
+      let got = first;
+      const target = group.reduce((n, i) => n + goal(outline.beats[i]), 0);
+      const have = got.reduce((n, b) => n + words(b.say).length, 0);
+      if (have < target * 0.85) {
+        // se queda con la versión más larga
+        const again = await write(group, true).catch(() => first);
+        if (again.reduce((n, b) => n + words(b.say).length, 0) > have) got = again;
+      }
+      for (const b of got) says[b.index] = b.say;
+    })
+  );
+  // si falla una parte se muestra su esquema; si fallan casi todas, el error
+  if (failed > groups.length / 2) throw lastErr;
+
+  const beats: Draft[] = outline.beats.map((b, i) => ({
+    section: b.section,
+    label: b.label,
+    // si un bloque no llegó, al menos queda lo que cuenta
+    say: says[i] || b.points,
+    onScreen: b.onScreen,
+  }));
+  return { beats, shorts: outline.shorts, model };
 }
 
 export async function script(
@@ -328,51 +437,8 @@ export async function script(
   const minutes = short ? 0.75 : clamp(input.minutes ?? 8, 3, 30);
   const targetWords = Math.round(minutes * WPM);
   const plan = wordBudget(short, targetWords);
-  const task = `Escribe el guion completo de este vídeo ${short ? "Short (vertical, 30-55 s)" : "largo"} para decirlo a cámara.
-Título: "${input.title}"
-Idea: ${input.idea}
-Gancho elegido (empieza exactamente con él): "${input.hook}"
-${input.notes ? `Notas del creador: ${input.notes}\n` : ""}Duración: ${short ? "30-55 segundos" : `${minutes} minutos`}. Extensión OBLIGATORIA: unas ${targetWords} palabras habladas en total (${WPM} palabras por minuto). Un guion más corto no sirve: escribe todo lo que se dice, palabra por palabra, no un resumen.
-Estructura por bloques, en este orden, con estas palabras aproximadas en "say":
-1. gancho (~${plan.gancho} palabras): empieza con el gancho elegido, palabra por palabra.
-2. giro (~${plan.giro} palabras): por qué quedarse; nada de «hola, bienvenidos» ni pedir la suscripción.
-3. cuerpo: ${plan.bodyBlocks} bloques de ~${plan.body} palabras cada uno, cada uno con una idea, los pasos o el razonamiento completos, un ejemplo concreto y una mini-recompensa que empuje al siguiente.
-4. entrega (~${plan.entrega} palabras): cumple la promesa del título de forma explícita.
-5. cierre (~${plan.cierre} palabras): una sola petición (un vídeo siguiente o un comentario), sin despedidas largas.
-En cada bloque: label (título corto del bloque, sirve como capítulo), say (lo que se dice, natural, frases cortas) y onScreen (qué se ve: B-roll, pantalla, texto en pantalla).
-${short ? "" : "Además, 3 Shorts que salgan de este guion: cada uno con un título, una primera frase NUEVA que funcione sin contexto, el bloque del que sale y por qué."}${RULES}${voiceBlock(input.voice)}`;
-
-  const schema: Schema = obj(
-    {
-      beats: {
-        type: "ARRAY",
-        items: obj(
-          { section: { type: "STRING", enum: [...SECTIONS] }, label: str(), say: str(), onScreen: str() },
-          ["section", "label", "say", "onScreen"]
-        ),
-      },
-      shorts: {
-        type: "ARRAY",
-        items: obj({ title: str(), firstLine: str(), fromBeat: str(), why: str() }, ["title", "firstLine", "fromBeat", "why"]),
-      },
-    },
-    ["beats", "shorts"]
-  );
-  const { data, model } = await generateJSON<{ beats: Omit<Beat, "start" | "seconds">[]; shorts: ShortCut[] }>({
-    system: SYSTEM,
-    prompt: withContext(ctx, task),
-    schema,
-  });
-
-  // Los modelos se quedan cortos con los guiones largos: si falta más de un
-  // 8 %, se alargan los bloques que se quedaron por debajo de su objetivo.
-  if (!short) {
-    for (let pass = 0; pass < 2; pass++) {
-      const total = data.beats.reduce((n, b) => n + words(b.say).length, 0);
-      if (total >= targetWords * 0.92) break;
-      await lengthen(ctx, input, data.beats, plan, targetWords - total);
-    }
-  }
+  const data = short ? await shortScript(ctx, input) : await longScript(ctx, input, minutes, plan);
+  const model = data.model;
 
   let t = 0;
   const beats: Beat[] = data.beats.map((b) => {
