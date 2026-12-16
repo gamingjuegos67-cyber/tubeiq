@@ -125,6 +125,7 @@ function ReviewCard({ review, onRerun }: { review: Review; onRerun: (id: string)
   return (
     <article className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
       <header className="flex gap-4">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         {review.thumbnail && <img src={review.thumbnail} alt="" className="h-20 w-36 rounded-lg object-cover" />}
         <div className="min-w-0 flex-1">
           <a href={`https://youtu.be/${review.videoId}`} target="_blank" rel="noreferrer" className="font-semibold text-white hover:underline">
@@ -241,20 +242,28 @@ function ReviewCard({ review, onRerun }: { review: Review; onRerun: (id: string)
   );
 }
 
+function fetchList(force?: string): Promise<ListResponse> {
+  return fetch(`/api/review${force ? `?force=${encodeURIComponent(force)}` : ""}`)
+    .then((r) => r.json() as Promise<ListResponse>)
+    .catch(() => ({ connected: true, error: "No se pudo conectar con el servidor", reviews: [] }));
+}
+
 export default function ReviewPage() {
   const [data, setData] = useState<ListResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
-  function load(force?: string) {
-    setLoading(true);
-    fetch(`/api/review${force ? `?force=${encodeURIComponent(force)}` : ""}`)
-      .then((r) => r.json())
+  useEffect(() => {
+    fetchList()
       .then(setData)
-      .catch(() => setData({ connected: true, error: "No se pudo conectar con el servidor", reviews: [] }))
+      .finally(() => setLoading(false));
+  }, []);
+
+  function rerun(id: string) {
+    setLoading(true);
+    fetchList(id)
+      .then(setData)
       .finally(() => setLoading(false));
   }
-
-  useEffect(() => load(), []);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-8">
@@ -292,7 +301,7 @@ export default function ReviewPage() {
 
       <div className="space-y-6">
         {data?.reviews.map((r) => (
-          <ReviewCard key={`${r.videoId}-${r.reviewedAt}`} review={r} onRerun={load} />
+          <ReviewCard key={`${r.videoId}-${r.reviewedAt}`} review={r} onRerun={rerun} />
         ))}
       </div>
     </div>

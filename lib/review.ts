@@ -164,7 +164,7 @@ async function benchmarkFor(
   const ctrs: number[] = [];
   for (const n of neighbours) {
     const key = String(days);
-    let s = store.baselines[n.id]?.[key];
+    let s: EarlyStats | undefined = store.baselines[n.id]?.[key];
     if (!s) {
       s = await getEarlyStats(token, n.id, n.publishedAt, days).catch(() => undefined);
       if (s) {
