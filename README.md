@@ -96,6 +96,17 @@ y guion adaptado de
   semana): pulso semanal del canal, vídeos en auge, creadores en auge,
   seguimiento de competidores y vacíos de contenido.
 
+### 🩺 Revisión de 48-72 h
+Cada vídeo que cumple entre 48 y 72 horas (con margen hasta 96 h) se compara
+con cómo **arrancaron tus últimos 10 vídeos del mismo tipo** en los mismos
+días: vistas, % visto de media, cuánta gente sigue a los 30 s y **CTR de la
+miniatura** (con la YouTube Reporting API). Te dice si falla el empaque, el
+gancho o la búsqueda, y la IA propone 3 títulos, un concepto de miniatura,
+descripción (conservando tus enlaces) y etiquetas. Marcas lo que quieres
+cambiar y pulsas **Aplicar en YouTube**, con opción de deshacer; también
+puedes subir la miniatura nueva. Si el vídeo va por encima de lo normal, te
+avisa de que no toques lo que funciona.
+
 ### 🔍 Keywords y 🚀 Optimizador
 Puntuación SEO en vivo con 13 comprobaciones. El optimizador carga
 cualquiera de tus vídeos publicados, propone como keyword la búsqueda que
@@ -201,7 +212,9 @@ retención, el tráfico y los datos privados que usa el asistente IA. También
 da permiso para **editar tus vídeos y responder comentarios** desde TubeIQ
 (solo cuando tú lo pulsas).
 
-1. En el mismo proyecto de Google Cloud, habilita **YouTube Analytics API**.
+1. En el mismo proyecto de Google Cloud, habilita **YouTube Analytics API** y
+   **YouTube Reporting API** (esta última da el CTR de las miniaturas para la
+   Revisión de 48-72 h).
 2. En **Google Auth Platform** (pantalla de consentimiento de OAuth):
    - Tipo de usuario: **Externo**.
    - En **Público → Usuarios de prueba**, añade la cuenta de Google de tu
@@ -280,6 +293,8 @@ no repetir consultas.
 | Títulos similares (detalle de un vídeo) | ~100 unidades | 6 h |
 | Leer comentarios | 1 unidad por cada 100 | 5 min |
 | Aplicar cambios a un vídeo | ~51 unidades | — |
+| Subir una miniatura | ~51 unidades | — |
+| Revisión de 48-72 h de un vídeo | ~2 unidades (más Analytics y Reporting, aparte) | se guarda |
 | Enviar una respuesta a un comentario | ~50 unidades | — |
 
 YouTube Analytics y Gemini tienen sus propias cuotas, aparte de esta.
@@ -295,6 +310,8 @@ YouTube Analytics y Gemini tienen sus propias cuotas, aparte de esta.
 - **`data/reports.json`**: frecuencia y último resultado de cada informe
   programado.
 - **`data/comments.json`**: comentarios ya respondidos o ignorados.
+- **`data/reviews.json`** y **`data/reach.json`**: revisiones de 48-72 h y
+  el CTR diario de tus miniaturas.
 - **Tu voz** (perfil para el guion) se guarda solo en tu navegador.
 
 Toda la carpeta `data/` está en `.gitignore` y no sale de tu PC.
@@ -339,6 +356,7 @@ app/
   comments/page.tsx        # Bandeja de comentarios
   keywords/page.tsx        # Investigación de keywords
   optimizer/page.tsx       # Optimizador SEO de vídeos
+  review/page.tsx          # Revisión de 48-72 h de cada vídeo nuevo
   assistant/page.tsx       # Asistente IA
   competitors/page.tsx     # Competidores con historial
   api/                     # Rutas de API (auth de Google, canal, vídeo, IA…)
@@ -362,7 +380,9 @@ lib/
   planner.ts               # Calendario, ideas guardadas y mejor horario
   reports.ts               # Informes programados
   comments.ts              # Comentarios: pendientes, respuestas y envío
-  youtube-write.ts         # Aplicar título, descripción y etiquetas
+  youtube-write.ts         # Aplicar título, descripción, etiquetas y miniatura
+  youtube-reporting.ts     # Impresiones y CTR de miniaturas (Reporting API)
+  review.ts                # Revisión de 48-72 h: diagnóstico y propuestas
   seo.ts                   # Puntuación SEO (13 comprobaciones)
 docs/                      # Banner y capturas para este README
 ```

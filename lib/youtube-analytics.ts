@@ -242,3 +242,41 @@ export async function getTrafficSources(
     minutes: Number(r.estimatedMinutesWatched),
   }));
 }
+
+export interface EarlyStats {
+  views: number;
+  /** 0-100 */
+  averageViewPercentage: number;
+  /** segundos */
+  averageViewDuration: number;
+  subscribersGained: number;
+}
+
+/**
+ * Métricas de un vídeo en sus primeros `days` días (día de publicación
+ * incluido). Sirve para comparar un vídeo nuevo con cómo arrancaron los
+ * anteriores, en igualdad de condiciones.
+ */
+export async function getEarlyStats(
+  accessToken: string,
+  videoId: string,
+  publishedAt: string,
+  days = 3
+): Promise<EarlyStats> {
+  const start = new Date(publishedAt);
+  const end = new Date(Math.min(Date.now(), start.getTime() + (days - 1) * 86400000));
+  const json = await report(accessToken, {
+    startDate: isoDay(start),
+    endDate: isoDay(end),
+    metrics: "views,averageViewPercentage,averageViewDuration,subscribersGained",
+    filters: `video==${videoId}`,
+  });
+  const r = rows(json)[0] ?? {};
+  const n = (k: string) => Number(r[k] ?? 0);
+  return {
+    views: n("views"),
+    averageViewPercentage: n("averageViewPercentage"),
+    averageViewDuration: n("averageViewDuration"),
+    subscribersGained: n("subscribersGained"),
+  };
+}

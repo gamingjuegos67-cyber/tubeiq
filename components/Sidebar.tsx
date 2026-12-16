@@ -12,6 +12,7 @@ const NAV = [
   { href: "/scheduled", label: "Programadas", icon: "⏱️" },
   { href: "/keywords", label: "Keywords", icon: "🔍" },
   { href: "/optimizer", label: "Optimizador", icon: "🚀" },
+  { href: "/review", label: "Revisión 48-72 h", icon: "🩺" },
   { href: "/assistant", label: "Asistente IA", icon: "✨" },
   { href: "/comments", label: "Comentarios", icon: "💬" },
   { href: "/competitors", label: "Competidores", icon: "🎯" },
