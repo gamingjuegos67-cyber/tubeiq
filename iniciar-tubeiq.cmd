@@ -2,7 +2,17 @@
 rem Arranca TubeIQ con doble clic y abre el navegador.
 rem Para cerrarlo, cierra esta ventana (o pulsa Ctrl+C).
 title TubeIQ
-cd /d "%~dp0"
+rem Busca el proyecto junto a este archivo; si lo copiaste a otro sitio
+rem (por ejemplo, al escritorio), usa la carpeta del proyecto.
+set "TUBEIQ_DIR=%~dp0"
+if not exist "%TUBEIQ_DIR%package.json" set "TUBEIQ_DIR=D:\Documentos\GitHub\tubeiq\"
+if not exist "%TUBEIQ_DIR%package.json" (
+  echo No encuentro la carpeta de TubeIQ. Abre este archivo desde la carpeta del proyecto
+  echo o cambia la ruta de TUBEIQ_DIR en este archivo.
+  pause
+  exit /b 1
+)
+cd /d "%TUBEIQ_DIR%"
 
 where npm >nul 2>nul
 if errorlevel 1 (
