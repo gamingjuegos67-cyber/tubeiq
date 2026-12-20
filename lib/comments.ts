@@ -29,14 +29,20 @@ export interface RelatedVideo {
   title: string;
 }
 
+export interface ReplyOption {
+  /** texto de la respuesta, sin el enlace */
+  reply: string;
+  link: RelatedVideo | null;
+}
+
 export interface Draft {
   id: string;
   action: "responder" | "ignorar";
   reason: string;
-  reply: string;
-  link: RelatedVideo | null;
-  /** texto final que se enviará (respuesta + enlace) */
-  text: string;
+  /** la primera sin enlace y, si hay un vídeo tuyo que ayuda, otra con enlace */
+  options: ReplyOption[];
+  /** índice de la opción recomendada */
+  best: number;
 }
 
 const STATE = path.join(process.cwd(), "data", "comments.json");
@@ -135,31 +141,26 @@ export async function getPendingComments(opts: { videoId?: string; pages?: numbe
     });
 }
 
-/** Tus vídeos que más palabras comparten con el comentario (sin el propio). */
-function related(text: string, videoTitle: string, videos: ChannelVideo[], exclude: string): RelatedVideo[] {
-  const want = new Set([...titleWords(text), ...titleWords(videoTitle).slice(0, 3)]);
-  if (!want.size) return [];
-  return videos
-    .filter((v) => v.id !== exclude)
-    .map((v) => {
-      const overlap = titleWords(v.title).filter((w) => want.has(w)).length;
-      return { v, score: overlap + (overlap ? Math.min(1, (v.outlier ?? 0) / 5) : 0) };
-    })
-    .filter((x) => x.score >= 1)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 6)
-    .map(({ v }) => ({ id: v.id, title: v.title }));
+/** Puntúa tus vídeos por palabras en común con el comentario (para ordenar el catálogo). */
+function overlapScore(text: string, v: ChannelVideo): number {
+  const want = new Set(titleWords(text));
+  if (!want.size) return 0;
+  return titleWords(v.title).filter((w) => want.has(w)).length;
 }
 
 const SYSTEM = `Eres el creador de un canal de YouTube en español respondiendo a tus comentarios.
 Reglas:
 - Tono cercano y natural, tuteo, como lo diría el propio creador. Máximo 3 frases. Sin «¡Hola!» repetitivo, sin firmar, sin hashtags.
 - Si es una pregunta, respóndela de verdad con lo que sabes del vídeo. Si no sabes la respuesta con seguridad, no la inventes: di que lo revisas o pide un detalle.
-- No afirmes nada que no puedas comprobar: no ves el vídeo ni lo que vio la persona (no confirmes «¡esa es!», resultados o datos que no estén en el comentario o el título).
-- Si action es "responder", reply nunca puede quedar vacío.
-- Si la solución está en OTRO vídeo del canal, elige su id SOLO de la lista de vídeos candidatos y menciónalo en la respuesta («lo explico paso a paso en este vídeo»). Nunca inventes enlaces ni ids. Si ningún candidato encaja, deja linkVideoId vacío.
-- No pongas enlaces en el texto de la respuesta: el enlace se añade aparte.
-- action "ignorar" para spam, insultos, autopromoción o comentarios que no necesitan respuesta (un emoji suelto). Un simple «gracias» sí se responde con una frase breve.`;
+- No afirmes nada que no puedas comprobar: no ves el vídeo ni lo que vio la persona (no confirmes «¡esa es!», resultados o datos que no estén en el comentario o el título). Tampoco digas que algo está «en la descripción», «en el comentario fijado» o «en el enlace» si no lo sabes.
+- Escribe DOS respuestas para cada comentario:
+  · plain: respuesta completa SIN mencionar otro vídeo.
+  · linked: la MISMA respuesta que plain (puedes acortarla un poco) y al final una frase que invita a ver un vídeo del canal que trata ese tema más a fondo, diciendo de qué va (p. ej. «Si quieres ir más a fondo, aquí te enseño paso a paso a hacer tu primera venta»). Nunca sustituyas la respuesta por un simple «míralo aquí». Solo si en el CATÁLOGO hay un vídeo que de verdad trata lo que pregunta o comenta (por ejemplo, si pregunta cómo hacer su primera venta en Hotmart, un vídeo sobre vender en Hotmart). Pon su clave en linkKey. Nunca uses el vídeo donde se comentó ni inventes claves. Si ninguno encaja, linkKey y linked vacíos.
+- best: "linked" si el vídeo enlazado ayuda de verdad a la persona; "plain" si no hace falta.
+- No pongas enlaces ni URLs en el texto: el enlace se añade aparte.
+- action "ignorar" para spam, insultos, autopromoción o comentarios que no necesitan respuesta (un emoji suelto). Un simple «gracias» sí se responde con una frase breve. Si action es "responder", plain nunca puede quedar vacío.`;
+
+const CATALOG_MAX = 250;
 
 export async function draftReplies(
   comments: { id: string; videoId: string; videoTitle: string; text: string; author: string }[],
@@ -167,21 +168,28 @@ export async function draftReplies(
 ): Promise<Draft[]> {
   const videos = (await getChannelVideos().catch(() => null)) ?? [];
   const byId = new Map(videos.map((v) => [v.id, v.title]));
-  const cands = new Map(comments.map((c) => [c.id, related(c.text, c.videoTitle, videos, c.videoId)]));
+
+  // Catálogo de tus vídeos con claves cortas (v1, v2…) para que la IA no
+  // invente ids. Primero los que comparten palabras con los comentarios,
+  // luego el resto por vistas.
+  const allText = comments.map((c) => c.text).join(" ");
+  const catalog = [...videos]
+    .sort((a, b) => overlapScore(allText, b) - overlapScore(allText, a) || b.views - a.views)
+    .slice(0, CATALOG_MAX);
+  const keyOf = new Map(catalog.map((v, i) => [`v${i + 1}`, v]));
 
   const prompt =
     (voice?.trim() ? `VOZ DEL CREADOR:\n${voice.trim()}\n\n` : "") +
-    `Escribe la respuesta a cada comentario.\n\n` +
+    `CATÁLOGO DE VÍDEOS DEL CANAL (clave: título):\n` +
+    catalog.map((v, i) => `v${i + 1}: ${v.title}${v.kind === "short" ? " [Short]" : ""}`).join("\n") +
+    `\n\nEscribe las respuestas a cada comentario.\n\n` +
     comments
-      .map((c) => {
-        const list = cands.get(c.id) ?? [];
-        return `### Comentario ${c.id}
+      .map(
+        (c) => `### Comentario ${c.id}
 Vídeo donde se comentó: "${c.videoTitle || byId.get(c.videoId) || "(sin título)"}"
 Autor: ${c.author}
-Comentario: """${c.text.slice(0, 1500)}"""
-Vídeos candidatos del canal para enlazar:
-${list.length ? list.map((v) => `- ${v.id}: ${v.title}`).join("\n") : "- (ninguno)"}`;
-      })
+Comentario: """${c.text.slice(0, 1500)}"""`
+      )
       .join("\n\n");
 
   const schema: Schema = obj(
@@ -193,26 +201,41 @@ ${list.length ? list.map((v) => `- ${v.id}: ${v.title}`).join("\n") : "- (ningun
             id: str("id del comentario"),
             action: { type: "STRING", enum: ["responder", "ignorar"] },
             reason: str("por qué, en pocas palabras"),
-            reply: str("texto de la respuesta, sin enlaces"),
-            linkVideoId: str("id de un vídeo candidato o vacío"),
+            plain: str("respuesta sin enlace"),
+            linkKey: str("clave del catálogo (v12) o vacío"),
+            linked: str("respuesta que invita a ver ese vídeo, o vacío"),
+            best: { type: "STRING", enum: ["plain", "linked"] },
           },
-          ["id", "action", "reason", "reply", "linkVideoId"]
+          ["id", "action", "reason", "plain", "linkKey", "linked", "best"]
         ),
       },
     },
     ["replies"]
   );
   const { data } = await generateJSON<{
-    replies: { id: string; action: "responder" | "ignorar"; reason: string; reply: string; linkVideoId: string }[];
-  }>({ system: SYSTEM, prompt, schema, quality: "best" });
+    replies: {
+      id: string;
+      action: "responder" | "ignorar";
+      reason: string;
+      plain: string;
+      linkKey: string;
+      linked: string;
+      best: "plain" | "linked";
+    }[];
+  }>({ system: SYSTEM, prompt, schema, quality: "best", timeoutMs: 60_000 });
 
+  const clean = (t: string) => t.replace(/https?:\/\/\S+/g, "").trim();
   return comments.map((c) => {
     const r = data.replies.find((x) => x.id === c.id);
-    if (!r) return { id: c.id, action: "responder", reason: "La IA no lo respondió", reply: "", link: null, text: "" };
-    // el enlace solo vale si es uno de los candidatos que le dimos
-    const link = (cands.get(c.id) ?? []).find((v) => v.id === r.linkVideoId.trim()) ?? null;
-    const reply = r.reply.replace(/https?:\/\/\S+/g, "").trim();
-    return { id: c.id, action: r.action, reason: r.reason, reply, link, text: composeReply(reply, link) };
+    if (!r) return { id: c.id, action: "responder", reason: "La IA no lo respondió", options: [{ reply: "", link: null }], best: 0 };
+    const options: ReplyOption[] = [{ reply: clean(r.plain), link: null }];
+    // el enlace solo vale si es una clave del catálogo y no es el mismo vídeo
+    const v = keyOf.get(r.linkKey.trim().toLowerCase());
+    if (v && v.id !== c.videoId && clean(r.linked)) {
+      options.push({ reply: clean(r.linked), link: { id: v.id, title: v.title } });
+    }
+    const best = r.best === "linked" && options.length > 1 ? 1 : 0;
+    return { id: c.id, action: r.action, reason: r.reason, options, best };
   });
 }
 

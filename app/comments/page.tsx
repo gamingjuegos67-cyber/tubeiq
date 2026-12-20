@@ -13,6 +13,8 @@ interface Row extends PendingComment {
   /** respuesta que se enviará (sin el enlace) */
   reply: string;
   link: RelatedVideo | null;
+  /** opción elegida de las sugeridas */
+  choice: number;
   status: "" | "drafting" | "sending" | "sent" | "error";
   error?: string;
   selected: boolean;
@@ -41,7 +43,7 @@ export default function CommentsPage() {
         const j = await r.json();
         if (!r.ok) throw new Error(j.error ?? "No se pudieron leer los comentarios");
         setCanSend(j.canSend);
-        setRows(j.comments.map((c: PendingComment) => ({ ...c, reply: "", link: null, status: "", selected: false })));
+        setRows(j.comments.map((c: PendingComment) => ({ ...c, reply: "", link: null, choice: 0, status: "", selected: false })));
       })
       .catch((e: Error) => setError(e.message));
   }, []);
@@ -78,7 +80,15 @@ export default function CommentsPage() {
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "La IA no respondió");
       for (const d of j.drafts as Draft[]) {
-        patch(d.id, { draft: d, reply: d.reply, link: d.link, status: "", selected: d.action === "responder" && Boolean(d.reply) });
+        const o = d.options[d.best] ?? d.options[0];
+        patch(d.id, {
+          draft: d,
+          choice: d.best,
+          reply: o?.reply ?? "",
+          link: o?.link ?? null,
+          status: "",
+          selected: d.action === "responder" && Boolean(o?.reply),
+        });
       }
     } catch (e) {
       setError((e as Error).message);
@@ -215,6 +225,25 @@ export default function CommentsPage() {
 
                 {(r.draft || r.reply) && r.status !== "drafting" && (
                   <div className="mt-3 space-y-2">
+                    {r.draft && r.draft.options.length > 1 && (
+                      <div className="flex flex-wrap gap-2">
+                        {r.draft.options.map((o, i) => (
+                          <button
+                            key={i}
+                            onClick={() => patch(r.id, { choice: i, reply: o.reply, link: o.link, selected: Boolean(o.reply) })}
+                            className={`rounded-lg border px-2.5 py-1 text-xs ${
+                              r.choice === i ? "border-violet-500 bg-violet-500/15 text-violet-200" : "border-slate-700 text-slate-400 hover:text-slate-200"
+                            }`}
+                          >
+                            {o.link ? "🔗 Con enlace a tu vídeo" : "💬 Sin enlace"}
+                            {r.draft?.best === i && <span className="ml-1 text-amber-300">★ mejor</span>}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {r.draft && r.draft.options.length === 1 && r.draft.action === "responder" && (
+                      <p className="text-xs text-slate-500">Ningún vídeo tuyo trata este tema, así que va sin enlace.</p>
+                    )}
                     <textarea
                       value={r.reply}
                       onChange={(e) => patch(r.id, { reply: e.target.value, selected: Boolean(e.target.value.trim()) && r.selected })}
