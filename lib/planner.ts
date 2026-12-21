@@ -20,7 +20,7 @@ export interface PlanItem {
   thumb?: string;
   notes?: string;
   /** de dónde salió: inspiración, no algo que copiar */
-  source?: { type: "video" | "keyword" | "idea" | "pack" | "report"; label: string; url?: string };
+  source?: { type: "video" | "keyword" | "idea" | "pack" | "report" | "course"; label: string; url?: string };
   createdAt: string;
 }
 
