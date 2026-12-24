@@ -83,6 +83,25 @@ y guion adaptado de
 [youtube-agent-skill](https://github.com/jakeschincariol/youtube-agent-skill)
 (MIT).
 
+### 🎓 Crear curso
+Escribes un tema y eliges nivel, duración (de minicurso de 45 min a
+masterclass de 5 h) y objetivo (curso gratis para crecer, captar correos o
+presentar uno de pago). En alrededor de un minuto entrega:
+- **Presentación**: título con su promesa y otros títulos posibles, lo que
+  aprenderás, para quién es y para quién no, requisitos y el antes y
+  después del alumno.
+- **Temario** de 3 a 7 módulos con lecciones numeradas: objetivo, gancho,
+  puntos clave, ejercicio y la búsqueda de YouTube a la que responde cada
+  una, un punto de control por módulo y un proyecto final.
+- **Para publicarlo**: descripción de la lista de reproducción, guion del
+  tráiler, cuestionario, ideas para monetizarlo, consejos de publicación y
+  palabras clave (con ✓ las que aparecen en el autocompletado de YouTube).
+
+Desde cada lección puedes **crear el vídeo** (abre Crear vídeo con la idea
+ya escrita) o **programarla** en el calendario, de una en una o todas a la
+vez. El curso se copia o se descarga en Markdown y queda guardado en «Mis
+cursos». Revisa los ganchos y los datos antes de grabar.
+
 ### 📅 Calendario y ⏱️ Programadas
 - **Calendario**: vista de mes con lo publicado y lo planificado, y vista
   **tablero** (idea → guion → grabado → programado). Arrastra para mover.
@@ -117,10 +136,12 @@ con opción de deshacer.
 
 ### 💬 Comentarios
 Bandeja con los comentarios que aún no has respondido (filtro de
-preguntas y por vídeo). La IA sugiere respuestas cortas en tu tono y, si la
-solución está en otro vídeo tuyo, añade el **enlace** (solo elige entre tus
-vídeos relacionados, nunca inventa). Editas, envías una a una o en bloque, o
-ignoras el spam. Nada se publica sin que pulses «Enviar».
+preguntas y por vídeo). La IA sugiere hasta **dos respuestas** cortas en tu
+tono: una **sin enlace** y, si otro vídeo tuyo responde la pregunta, otra
+**con su enlace** que invita a verlo. Marca con ★ la que considera mejor y tú
+eliges. El vídeo sale siempre de tu catálogo (hasta 250 vídeos), nunca se
+inventa. Editas, envías una a una o en bloque, o ignoras el spam. Nada se
+publica sin que pulses «Enviar».
 
 ### ✨ Asistente IA (Gemini, plan gratuito)
 La IA recibe un resumen real de tu canal (atípicos, patrones, búsquedas,
@@ -310,6 +331,7 @@ YouTube Analytics y Gemini tienen sus propias cuotas, aparte de esta.
 - **`data/reports.json`**: frecuencia y último resultado de cada informe
   programado.
 - **`data/comments.json`**: comentarios ya respondidos o ignorados.
+- **`data/courses.json`**: tus cursos guardados (los 50 más recientes).
 - **`data/reviews.json`** y **`data/reach.json`**: revisiones de 48-72 h y
   el CTR diario de tus miniaturas.
 - **Tu voz** (perfil para el guion) se guarda solo en tu navegador.
@@ -351,6 +373,7 @@ app/
   video/[id]/page.tsx      # Retención, tráfico y búsquedas de un vídeo
   research/page.tsx        # Investigar: Para ti y buscar tema
   pack/page.tsx            # Crear vídeo: pack completo
+  course/page.tsx          # Crear curso: temario completo
   calendar/page.tsx        # Calendario y tablero
   scheduled/page.tsx       # Informes programados
   comments/page.tsx        # Bandeja de comentarios
@@ -374,6 +397,7 @@ lib/
   ai-context.ts            # Resumen del canal para la IA
   ai-tasks.ts              # Coach, ideas, títulos y descripción
   pack.ts                  # Pack completo: ideas, empaquetado, guion, SEO, remix
+  course.ts                # Cursos: temario, lecciones, cuestionario y textos
   hooks.ts                 # Puntuador de ganchos (21 fórmulas)
   title-lint.ts            # Revisor de título + miniatura
   foryou.ts                # Investigación «Para ti»
