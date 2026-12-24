@@ -170,9 +170,9 @@ export default function OptimizerPage() {
   const channelPatterns = patterns?.[kind];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="mx-auto max-w-6xl space-y-8">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-white">Optimizador de vídeos</h1>
+        <h1 className="text-4xl font-semibold tracking-[-0.035em] text-white">Optimizador de vídeos</h1>
         <p className="mt-1 text-sm text-ink-400">
           Carga uno de tus vídeos publicados o pega el título, la descripción y las etiquetas.
           La puntuación se recalcula mientras escribes.

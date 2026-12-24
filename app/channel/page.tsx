@@ -59,9 +59,9 @@ export default function ChannelPage() {
   }, [videos]);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-white">Análisis del canal</h1>
+        <h1 className="text-4xl font-semibold tracking-[-0.035em] text-white">Análisis del canal</h1>
         <p className="mt-1 text-sm text-ink-400">
           Qué funciona en tu canal, según todos tus vídeos publicados.
         </p>

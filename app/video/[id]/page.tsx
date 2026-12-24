@@ -61,7 +61,7 @@ export default function VideoPage() {
   const stats = analytics?.stats;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <Link href="/channel" className="text-sm text-ink-400 hover:text-ink-200">
         ← Análisis del canal
       </Link>

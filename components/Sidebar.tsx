@@ -82,7 +82,7 @@ export default function Sidebar() {
         id="menu"
         className={`${
           open ? "fixed inset-x-0 bottom-0 top-[65px] z-30 flex" : "hidden"
-        } flex-col overflow-y-auto bg-ink-950 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:border-r lg:border-ink-800`}
+        } flex-col overflow-y-auto bg-ink-950 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0`}
       >
         <div className="hidden px-5 pb-5 pt-6 lg:block">
           <Logo />

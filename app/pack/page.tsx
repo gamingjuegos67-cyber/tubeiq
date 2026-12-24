@@ -161,9 +161,9 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
     pack && title && hook ? buildMarkdown({ idea, format, title, hook, pack, scriptRes, seoRes }) : "";
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-white">Crear vídeo</h1>
+        <h1 className="text-4xl font-semibold tracking-[-0.035em] text-white">Crear vídeo</h1>
         <p className="mt-1 text-sm text-ink-400">
           Dale una idea o pide que te sugiera las que valga la pena grabar. Te entrega el pack
           completo: título y miniatura revisados juntos, ganchos puntuados, guion por bloques,

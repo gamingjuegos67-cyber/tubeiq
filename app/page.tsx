@@ -1,11 +1,10 @@
 "use client";
 
 import Icon from "@/components/Icon";
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import BarChart from "@/components/BarChart";
-import StatCard from "@/components/StatCard";
-import VideoTable from "@/components/VideoTable";
-import { formatNumber } from "@/lib/format";
+import AreaChart from "@/components/AreaChart";
+import { formatDate, formatNumber } from "@/lib/format";
 import type { AnalyticsStatus, DashboardData, DataSource } from "@/lib/types";
 
 const AUTH_MESSAGES: Record<string, { text: string; ok: boolean }> = {
@@ -17,6 +16,9 @@ const AUTH_MESSAGES: Record<string, { text: string; ok: boolean }> = {
     ok: false,
   },
 };
+
+/** Cifra completa con separador de miles, también en las de 4 dígitos. */
+const full = (n: number) => n.toLocaleString("es-ES", { useGrouping: "always" });
 
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
@@ -56,20 +58,32 @@ export default function DashboardPage() {
   const totalViews30d = data.viewsSeries.reduce((s, d) => s + d.value, 0);
   const totalSubs30d = data.subsSeries.reduce((s, d) => s + d.value, 0);
   const isReal = analytics === "real";
+  const [best, ...rest] = data.topVideos;
   const msg = authMsg ? AUTH_MESSAGES[authMsg] : null;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-white">Dashboard del canal</h1>
-        <p className="mt-1 text-sm text-ink-400">
-          {data.channel.title}
-          {source === "mock" && (
-            <span className="ml-2 rounded bg-amber-500/15 px-2 py-0.5 text-xs text-amber-400">
-              datos de ejemplo — configura YOUTUBE_API_KEY y YOUTUBE_CHANNEL_ID
-            </span>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          {data.channel.thumbnail && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={data.channel.thumbnail} alt="" referrerPolicy="no-referrer" className="h-11 w-11 rounded-full bg-ink-800" />
           )}
-        </p>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-white">{data.channel.title}</h1>
+            <p className="text-sm text-ink-400">
+              Resumen de tu canal
+              {source === "mock" && (
+                <span className="ml-2 rounded bg-amber-500/15 px-2 py-0.5 text-xs text-amber-400">
+                  datos de ejemplo — configura YOUTUBE_API_KEY y YOUTUBE_CHANNEL_ID
+                </span>
+              )}
+            </p>
+          </div>
+        </div>
+        <Link href="/pack" className="rounded-xl bg-white px-[18px] py-2.5 text-sm font-semibold text-ink-950 hover:bg-ink-200">
+          Crear vídeo
+        </Link>
       </header>
 
       {msg && !(authMsg === "ok" && !isReal) && (
@@ -90,54 +104,85 @@ export default function DashboardPage() {
         />
       )}
 
-      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard
-          label="Suscriptores"
-          value={formatNumber(data.channel.subscribers)}
-          icon="users"
-        />
-        <StatCard
-          label="Vistas totales"
-          value={formatNumber(data.channel.totalViews)}
-          icon="eye"
-        />
-        <StatCard
-          label="Vídeos"
-          value={formatNumber(data.channel.videoCount)}
-          icon="video"
-        />
-        <StatCard
-          label={isReal ? "Vistas (30 días)" : "Vistas (30 días, estimadas)"}
-          value={formatNumber(totalViews30d)}
-          hint={`${totalSubs30d >= 0 ? "+" : "−"}${formatNumber(Math.abs(totalSubs30d))} suscriptores`}
-          icon="trend"
-        />
-      </section>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <section className="flex min-h-[340px] flex-col overflow-hidden rounded-3xl bg-brand-600 text-white sm:min-h-[400px]">
+          <div className="px-6 pt-6 sm:px-8 sm:pt-7">
+            <h2 className="text-[15px] font-medium tracking-normal">
+              Vistas en los últimos 30 días{!isReal && " (estimadas)"}
+            </h2>
+            <p className="mt-1 text-[clamp(3.75rem,11vw,7rem)] font-semibold leading-none tracking-[-0.05em] tabular-nums">
+              {full(totalViews30d)}
+            </p>
+            <p className="mt-2 text-[15px]">
+              {totalSubs30d >= 0 ? "+" : "−"}
+              {full(Math.abs(totalSubs30d))} suscriptores en el mismo periodo
+            </p>
+            {isReal && data.viewsSeries.length > 0 && (
+              <p className="mt-1 text-xs">YouTube publica estos datos con 2-3 días de retraso.</p>
+            )}
+          </div>
+          <div className="mt-auto h-[170px] pt-4">
+            <AreaChart data={data.viewsSeries} />
+          </div>
+        </section>
 
-      <section className="card p-6">
-        <h2 className="mb-4 text-base font-semibold text-ink-100">
-          Vistas diarias — últimos 30 días
-          {source === "api" && !isReal && (
-            <span className="ml-2 normal-case tracking-normal text-amber-400">(estimación)</span>
-          )}
-        </h2>
-        <BarChart data={data.viewsSeries} />
-        {isReal && data.viewsSeries.length > 0 && (
-          <p className="mt-3 text-xs text-ink-500">
-            Del {data.viewsSeries[0].date} al{" "}
-            {data.viewsSeries[data.viewsSeries.length - 1].date}. YouTube Analytics publica
-            los datos con 2-3 días de retraso.
-          </p>
-        )}
-      </section>
+        <dl className="card grid grid-cols-1 divide-y divide-ink-800 px-7 sm:grid-cols-3 sm:divide-y-0 lg:grid-cols-1 lg:divide-y">
+          {[
+            ["Suscriptores", full(data.channel.subscribers)],
+            ["Vistas totales", formatNumber(data.channel.totalViews)],
+            ["Vídeos publicados", full(data.channel.videoCount)],
+          ].map(([label, value]) => (
+            <div key={label} className="flex flex-col justify-center py-5">
+              <dt className="text-sm text-ink-400">{label}</dt>
+              <dd className="mt-1 text-[2.75rem] font-semibold leading-none tracking-[-0.04em] text-white">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
 
-      <section className="card p-6">
-        <h2 className="mb-4 text-base font-semibold text-ink-100">
-          Vídeos con mejor rendimiento
-        </h2>
-        <VideoTable videos={data.topVideos} />
-      </section>
+      {best && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[400px_minmax(0,1fr)]">
+          <Link href={`/video/${best.id}`} className="card group p-4 pb-5 hover:border-ink-700">
+            <Thumb src={best.thumbnail} className="aspect-video w-full rounded-xl text-4xl" />
+            <h2 className="mt-3.5 text-xl font-semibold leading-snug text-white">{best.title}</h2>
+            <p className="mt-2 text-sm text-ink-400">
+              {formatNumber(best.views)} vistas · {formatNumber(best.likes)} me gusta · {formatNumber(best.comments)} comentarios
+            </p>
+          </Link>
+          <section className="card px-4 py-5 sm:px-7 sm:py-6">
+            <h2 className="mb-3 text-lg font-semibold text-white">Tus vídeos recientes con más vistas</h2>
+            <ul className="-mx-2">
+              {rest.map((v) => (
+                <li key={v.id}>
+                  <Link href={`/video/${v.id}`} className="flex items-center gap-4 rounded-xl p-2 hover:bg-ink-800/60">
+                    <Thumb src={v.thumbnail} className="h-12 w-[86px] shrink-0 rounded-lg" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-medium text-ink-200">{v.title}</span>
+                      <span className="text-xs text-ink-500">{formatDate(v.publishedAt)}</span>
+                    </span>
+                    <span className="text-xl font-semibold tabular-nums tracking-tight text-white">
+                      {formatNumber(v.views)}
+                      <span className="sr-only"> vistas</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      )}
     </div>
+  );
+}
+
+function Thumb({ src, className }: { src: string; className: string }) {
+  return src ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="" className={`object-cover ${className}`} />
+  ) : (
+    <span className={`grid place-items-center bg-ink-800 text-ink-600 ${className}`} aria-hidden>
+      <Icon name="play" />
+    </span>
   );
 }
 

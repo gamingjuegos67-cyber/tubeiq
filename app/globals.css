@@ -11,20 +11,20 @@
   --color-ink-500: #888e9a;
   --color-ink-600: #747a87;
   --color-ink-700: #363a43;
-  --color-ink-800: #252830;
-  --color-ink-900: #16181d;
-  --color-ink-950: #0d0e11;
+  --color-ink-800: #22242a;
+  --color-ink-900: #131418;
+  --color-ink-950: #0a0b0d;
 
   --color-brand-200: #cbdaff;
   --color-brand-300: #a3bfff;
   --color-brand-400: #7ba2ff;
   --color-brand-500: #4f83ff;
-  --color-brand-600: #2f66ee;
-  --color-brand-700: #2453c9;
+  --color-brand-600: #2b5cff;
+  --color-brand-700: #1f49d6;
 
-  --radius-lg: 0.625rem;
+  --radius-lg: 0.75rem;
   --radius-xl: 1rem;
-  --radius-2xl: 1.25rem;
+  --radius-2xl: 1.5rem;
 }
 
 @theme inline {
@@ -33,7 +33,7 @@
 
 /* Superficie base de todos los paneles */
 @utility card {
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-2xl);
   border: 1px solid var(--color-ink-800);
   background: var(--color-ink-900);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);

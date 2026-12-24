@@ -266,9 +266,9 @@ export default function ReviewPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-white">Revisión de 48-72 h</h1>
+        <h1 className="text-4xl font-semibold tracking-[-0.035em] text-white">Revisión de 48-72 h</h1>
         <p className="mt-1 text-sm text-ink-400">
           Cada vídeo nuevo frente a cómo arrancaron tus últimos vídeos del mismo tipo. Nada cambia en YouTube hasta que
           pulsas «Aplicar».

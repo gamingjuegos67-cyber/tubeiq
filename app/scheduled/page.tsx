@@ -73,9 +73,9 @@ export default function ScheduledPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-white">Programadas</h1>
+        <h1 className="text-4xl font-semibold tracking-[-0.035em] text-white">Programadas</h1>
         <p className="mt-1 text-sm text-ink-400">
           Informes sobre tu canal, tu nicho y tus competidores que se actualizan solos. Elige la
           frecuencia: cada vez que abras esta página se generan los que toquen. De cada resultado

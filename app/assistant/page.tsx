@@ -35,9 +35,9 @@ async function askAi<T>(body: Record<string, unknown>): Promise<T & Meta> {
 export default function AssistantPage() {
   const [tab, setTab] = useState<Tab>("coach");
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-white">Asistente IA</h1>
+        <h1 className="text-4xl font-semibold tracking-[-0.035em] text-white">Asistente IA</h1>
         <p className="mt-1 text-sm text-ink-400">
           Sugerencias escritas por IA (Gemini) a partir de los datos reales de tu canal: tus
           vídeos atípicos, los patrones de título que te funcionan y las búsquedas que te traen

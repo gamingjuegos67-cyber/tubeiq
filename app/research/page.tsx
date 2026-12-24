@@ -12,9 +12,9 @@ type Filter = "all" | "questions" | "gaps" | "yours";
 export default function ResearchPage() {
   const [tab, setTab] = useState<"foryou" | "search">("foryou");
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-white">Investigar</h1>
+        <h1 className="text-4xl font-semibold tracking-[-0.035em] text-white">Investigar</h1>
         <p className="mt-1 text-sm text-ink-400">
           «Para ti» prepara ideas a partir de tu canal sin escribir nada. «Buscar tema» descubre
           lo que la gente busca de verdad en YouTube, qué búsquedas aún no cubres y quién

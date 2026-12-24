@@ -138,9 +138,9 @@ export default function CommentsPage() {
   const undrafted = visible.filter((r) => !r.draft).slice(0, BATCH);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto max-w-6xl space-y-5">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-white">Comentarios</h1>
+        <h1 className="text-4xl font-semibold tracking-[-0.035em] text-white">Comentarios</h1>
         <p className="mt-1 text-sm text-ink-400">
           Los comentarios de tus vídeos que aún no has respondido. La IA sugiere la respuesta y, si la
           solución está en otro vídeo tuyo, añade el enlace. Revisa, edita y envía: nada se publica

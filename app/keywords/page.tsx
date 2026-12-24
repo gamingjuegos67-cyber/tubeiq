@@ -32,9 +32,9 @@ export default function KeywordsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="mx-auto max-w-6xl space-y-8">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-white">Investigación de keywords</h1>
+        <h1 className="text-4xl font-semibold tracking-[-0.035em] text-white">Investigación de keywords</h1>
         <p className="mt-1 text-sm text-ink-400">
           Escribe un tema y descubre qué variantes tienen mejor relación
           volumen/competencia.

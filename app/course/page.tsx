@@ -159,9 +159,9 @@ export default function CoursePage({ searchParams }: { searchParams: Promise<Rec
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-white">Crear curso</h1>
+        <h1 className="text-4xl font-semibold tracking-[-0.035em] text-white">Crear curso</h1>
         <p className="mt-1 text-sm text-ink-400">
           Pon el tema y te entrega un curso listo para YouTube con estructura de academia profesional:
           promesa, lo que aprenderá el alumno, temario por módulos con práctica, proyecto final,
@@ -260,10 +260,10 @@ function CourseView({
   return (
     <div className="space-y-6">
       {/* Cabecera del curso */}
-      <section className="overflow-hidden rounded-2xl border border-ink-700 bg-ink-900 bg-[radial-gradient(90%_140%_at_100%_0%,rgb(79_131_255/0.18),transparent_60%)] p-6 md:p-8">
-        <p className="text-xs font-medium text-brand-300">Curso · {c.level}</p>
-        <h2 className="mt-2 text-3xl font-semibold leading-tight tracking-tight text-white md:text-4xl">{c.title}</h2>
-        <p className="mt-3 max-w-3xl text-lg text-ink-300">{c.subtitle}</p>
+      <section className="overflow-hidden rounded-3xl bg-brand-600 p-6 text-white md:p-9">
+        <p className="text-xs font-medium text-white">Curso · {c.level}</p>
+        <h2 className="mt-2 text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-white md:text-6xl">{c.title}</h2>
+        <p className="mt-3 max-w-3xl text-lg text-white">{c.subtitle}</p>
         <div className="mt-5 flex flex-wrap gap-2 text-sm">
           {[
             `${c.lessonCount} lecciones`,
@@ -272,14 +272,14 @@ function CourseView({
             `${c.quiz.length ? "Cuestionario final" : "Sin cuestionario"}`,
             "Proyecto final",
           ].map((t) => (
-            <span key={t} className="rounded-lg bg-white/5 px-3 py-1 text-ink-200 ring-1 ring-white/10">{t}</span>
+            <span key={t} className="rounded-lg bg-ink-950/25 px-3 py-1 text-white">{t}</span>
           ))}
         </div>
         <div className="mt-6 flex flex-wrap gap-2">
-          <button onClick={() => plan()} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500">
+          <button onClick={() => plan()} className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-ink-950 hover:bg-ink-200">
             <Icon name="calendar" /> Programar todas las lecciones
           </button>
-          <CopyButton text={md} label="Copiar curso completo" />
+          <CopyButton text={md} label="Copiar curso completo" className="px-3 text-sm text-white hover:bg-ink-950/25" />
           <button
             onClick={() => {
               const a = document.createElement("a");
@@ -287,23 +287,23 @@ function CourseView({
               a.download = `${c.title.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}.md`;
               a.click();
             }}
-            className="rounded-lg border border-ink-700 px-3 py-2 text-sm text-ink-300 hover:text-white"
+            className="rounded-lg px-3 py-2 text-sm text-white hover:bg-ink-950/25"
           >
             <Icon name="download" /> Descargar (.md)
           </button>
         </div>
         {planMsg && (
-          <p className="mt-3 text-sm text-emerald-300">
+          <p className="mt-3 text-sm font-medium text-white">
             {planMsg} {/^(Programada|\d+ lecciones)/.test(planMsg) && <Link href="/calendar" className="underline">Ver calendario</Link>}
           </p>
         )}
         {c.altTitles.length > 0 && (
-          <div className="mt-5 border-t border-white/10 pt-4">
-            <p className="text-xs text-ink-500">Otros títulos posibles:</p>
+          <div className="mt-5 border-t border-white/25 pt-4">
+            <p className="text-xs text-white">Otros títulos posibles:</p>
             <div className="mt-2 flex flex-col gap-1.5">
               {c.altTitles.map((t) => (
-                <button key={t.title} onClick={() => pickTitle(t.title, t.subtitle)} className="text-left text-sm text-ink-400 hover:text-white">
-                  ↺ <b className="text-ink-300">{t.title}</b> — {t.subtitle}
+                <button key={t.title} onClick={() => pickTitle(t.title, t.subtitle)} className="text-left text-sm text-white hover:underline">
+                  ↺ <b>{t.title}</b> — {t.subtitle}
                 </button>
               ))}
             </div>
