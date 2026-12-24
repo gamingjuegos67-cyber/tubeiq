@@ -103,26 +103,26 @@ export default function ThumbnailMaker({ initialText, fileName }: { initialText:
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-[1fr_260px]">
-      <canvas ref={canvas} width={1280} height={720} className="w-full rounded-lg border border-slate-800" />
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_260px]">
+      <canvas ref={canvas} width={1280} height={720} className="w-full rounded-lg border border-ink-800" />
       <div className="space-y-3 text-sm">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Texto (máx. 3 palabras)"
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+          className="w-full rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-white"
         />
-        <label className="block cursor-pointer rounded-lg border border-dashed border-slate-600 px-3 py-2 text-center text-slate-300 hover:border-violet-500">
-          {photo ? "Cambiar foto" : "📷 Sube tu foto (cara con expresión)"}
+        <label className="block cursor-pointer rounded-lg border border-dashed border-ink-600 px-3 py-2 text-center text-ink-300 hover:border-brand-500">
+          {photo ? "Cambiar foto" : "Sube tu foto (cara con expresión)"}
           <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
         </label>
         {photo && (
-          <label className="flex items-center gap-2 text-slate-400">
+          <label className="flex items-center gap-2 text-ink-400">
             <input type="checkbox" checked={photoLeft} onChange={(e) => setPhotoLeft(e.target.checked)} /> Foto a la izquierda
           </label>
         )}
         <div>
-          <p className="mb-1 text-xs text-slate-500">Fondo</p>
+          <p className="mb-1 text-xs text-ink-500">Fondo</p>
           <div className="flex gap-2">
             {BACKGROUNDS.map((b) => (
               <button
@@ -136,17 +136,17 @@ export default function ThumbnailMaker({ initialText, fileName }: { initialText:
           </div>
         </div>
         <div>
-          <p className="mb-1 text-xs text-slate-500">Color del texto</p>
+          <p className="mb-1 text-xs text-ink-500">Color del texto</p>
           <div className="flex gap-2">
             {TEXT_COLORS.map((c) => (
               <button key={c} onClick={() => setColor(c)} className={`h-7 w-7 rounded-full border border-black ${color === c ? "ring-2 ring-white" : ""}`} style={{ background: c }} aria-label={c} />
             ))}
           </div>
         </div>
-        <button onClick={download} className="w-full rounded-lg bg-violet-600 px-3 py-2 font-medium text-white hover:bg-violet-500">
+        <button onClick={download} className="w-full rounded-lg bg-brand-600 px-3 py-2 font-medium text-white hover:bg-brand-500">
           ⬇ Descargar miniatura (PNG 1280×720)
         </button>
-        <p className="text-xs text-slate-500">Es un boceto con tu foto y tu texto: pulso final en tu editor si quieres.</p>
+        <p className="text-xs text-ink-500">Es un boceto con tu foto y tu texto: pulso final en tu editor si quieres.</p>
       </div>
     </div>
   );

@@ -163,8 +163,8 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-white">Crear vídeo</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-3xl font-semibold tracking-tight text-white">Crear vídeo</h1>
+        <p className="mt-1 text-sm text-ink-400">
           Dale una idea o pide que te sugiera las que valga la pena grabar. Te entrega el pack
           completo: título y miniatura revisados juntos, ganchos puntuados, guion por bloques,
           capítulos, Shorts y SEO. Todo basado en los datos de tu canal.
@@ -182,7 +182,7 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
             key={id}
             onClick={() => setMode(id)}
             className={`rounded-lg px-4 py-2 text-left text-sm ${
-              mode === id ? "bg-violet-600 text-white" : "bg-slate-900 text-slate-400 hover:text-slate-200"
+              mode === id ? "bg-brand-600 text-white" : "bg-ink-900 text-ink-400 hover:text-ink-200"
             }`}
           >
             <span className="block font-medium">{label}</span>
@@ -204,16 +204,16 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               placeholder="Tema (opcional). Vacío = ideas a partir de tu canal"
-              className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+              className="flex-1 rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-white placeholder:text-ink-500"
             />
             <button
               disabled={busy !== ""}
-              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-500 disabled:opacity-50"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50"
             >
               {busy === "suggest" ? "Buscando ideas… (hasta 1 min)" : "Sugerir ideas"}
             </button>
           </form>
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-ink-500">
             Cada idea se valida con el autocompletado de YouTube (¿la busca la gente?), tus patrones
             de título y, si das un tema, los vídeos del nicho que están superando a su canal.
           </p>
@@ -242,13 +242,13 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
               onChange={(e) => setIdea(e.target.value)}
               rows={2}
               placeholder="La idea del vídeo, como la contarías a un amigo"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+              className="w-full rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-white placeholder:text-ink-500"
             />
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <select
                 value={format}
                 onChange={(e) => setFormat(e.target.value as Format)}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                className="rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-white"
               >
                 <option value="largo">Vídeo largo</option>
                 <option value="short">Short</option>
@@ -257,10 +257,10 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="Búsqueda principal (opcional)"
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+                className="rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-white placeholder:text-ink-500"
               />
               {format === "largo" && (
-                <label className="flex items-center gap-2 text-sm text-slate-400">
+                <label className="flex items-center gap-2 text-sm text-ink-400">
                   Duración
                   <input
                     type="number"
@@ -268,7 +268,7 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
                     max={30}
                     value={minutes}
                     onChange={(e) => setMinutes(Number(e.target.value) || 8)}
-                    className="w-16 rounded-lg border border-slate-700 bg-slate-950 px-2 py-2 text-sm text-white"
+                    className="w-16 rounded-lg border border-ink-700 bg-ink-950 px-2 py-2 text-sm text-white"
                   />
                   min
                 </label>
@@ -279,17 +279,17 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
               placeholder="Notas: lo que vas a enseñar, tus datos reales, ejemplos (opcional)"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+              className="w-full rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-white placeholder:text-ink-500"
             />
             <input
               value={links}
               onChange={(e) => setLinks(e.target.value)}
               placeholder="Enlaces para la descripción (opcional)"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+              className="w-full rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-white placeholder:text-ink-500"
             />
             <button
               disabled={busy !== ""}
-              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-500 disabled:opacity-50"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50"
             >
               Crear pack completo
             </button>
@@ -298,14 +298,14 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
       )}
 
       <details
-        className="rounded-xl border border-slate-800 bg-slate-900/40 px-6 py-4"
+        className="card px-6 py-4"
         onToggle={(e) => {
           if ((e.target as HTMLDetailsElement).open && voice === null) {
             setVoice(localStorage.getItem(VOICE_KEY) ?? "");
           }
         }}
       >
-        <summary className="cursor-pointer text-sm font-medium text-slate-300">
+        <summary className="cursor-pointer text-sm font-medium text-ink-300">
           Tu voz (opcional): cómo hablas, para que el guion suene a ti
         </summary>
         <textarea
@@ -316,9 +316,9 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
           }}
           rows={5}
           placeholder={"Ej.: Tuteo, frases cortas, digo «vale» y «mira». Nunca digo «hola a todos» ni «no olvides suscribirte». Pego 2-3 párrafos de un guion mío que funcionó."}
-          className="mt-3 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500"
+          className="mt-3 w-full rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-white placeholder:text-ink-500"
         />
-        <p className="mt-1 text-xs text-slate-500">Se guarda solo en este navegador.</p>
+        <p className="mt-1 text-xs text-ink-500">Se guarda solo en este navegador.</p>
       </details>
 
       {error && <p className="rounded-lg bg-rose-500/10 px-4 py-3 text-sm text-rose-300">{error}</p>}
@@ -334,7 +334,7 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
                 <label
                   key={t.title}
                   className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${
-                    i === titleIdx ? "border-violet-500 bg-violet-500/10" : "border-slate-800 hover:border-slate-700"
+                    i === titleIdx ? "border-brand-500 bg-brand-500/10" : "border-ink-800 hover:border-ink-700"
                   }`}
                 >
                   <input type="radio" checked={i === titleIdx} onChange={() => setTitleIdx(i)} className="mt-1" />
@@ -345,9 +345,9 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
                         {t.score}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm text-slate-300">
+                    <p className="mt-1 text-sm text-ink-300">
                       Miniatura: <span className="rounded bg-amber-400/15 px-1.5 py-0.5 font-bold uppercase text-amber-200">{t.thumb}</span>
-                      <span className="ml-3 text-xs text-slate-500">
+                      <span className="ml-3 text-xs text-ink-500">
                         {t.lint.chars} car. · encaje con tu canal {formatX(t.fit)}
                       </span>
                     </p>
@@ -358,28 +358,28 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
                         ))}
                       </ul>
                     )}
-                    <p className="mt-1 text-xs text-slate-500">{t.why}</p>
+                    <p className="mt-1 text-xs text-ink-500">{t.why}</p>
                   </div>
                   <CopyButton text={t.title} />
                 </label>
               ))}
             </div>
-            <h3 className="mt-6 text-sm font-semibold text-slate-300">Conceptos de miniatura</h3>
-            <div className="mt-2 grid gap-3 md:grid-cols-3">
+            <h3 className="mt-6 text-sm font-semibold text-ink-300">Conceptos de miniatura</h3>
+            <div className="mt-2 grid grid-cols-1 gap-3 md:grid-cols-3">
               {pack.thumbnails.map((c) => (
-                <div key={c.text + c.framing} className="rounded-lg border border-slate-800 p-3 text-sm">
+                <div key={c.text + c.framing} className="rounded-lg border border-ink-800 p-3 text-sm">
                   <p className="text-lg font-black uppercase text-amber-200">{c.text}</p>
-                  <p className="mt-2 text-slate-300"><b className="text-slate-400">Cara:</b> {c.expression}</p>
-                  <p className="text-slate-300"><b className="text-slate-400">Encuadre:</b> {c.framing}</p>
-                  <p className="text-slate-300"><b className="text-slate-400">Fondo:</b> {c.background}</p>
-                  <p className="mt-2 text-xs text-slate-500">{c.why}</p>
+                  <p className="mt-2 text-ink-300"><b className="text-ink-400">Cara:</b> {c.expression}</p>
+                  <p className="text-ink-300"><b className="text-ink-400">Encuadre:</b> {c.framing}</p>
+                  <p className="text-ink-300"><b className="text-ink-400">Fondo:</b> {c.background}</p>
+                  <p className="mt-2 text-xs text-ink-500">{c.why}</p>
                 </div>
               ))}
             </div>
             {title && (
               <>
-                <h3 className="mt-6 text-sm font-semibold text-slate-300">Tu miniatura</h3>
-                <p className="mb-2 text-xs text-slate-500">Con el texto del título elegido. Sube tu foto y descárgala.</p>
+                <h3 className="mt-6 text-sm font-semibold text-ink-300">Tu miniatura</h3>
+                <p className="mb-2 text-xs text-ink-500">Con el texto del título elegido. Sube tu foto y descárgala.</p>
                 <ThumbnailMaker
                   key={title.title}
                   initialText={title.thumb}
@@ -396,7 +396,7 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
                 <label
                   key={h.hook}
                   className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${
-                    i === hookIdx ? "border-violet-500 bg-violet-500/10" : "border-slate-800 hover:border-slate-700"
+                    i === hookIdx ? "border-brand-500 bg-brand-500/10" : "border-ink-800 hover:border-ink-700"
                   } ${h.keep ? "" : "opacity-70"}`}
                 >
                   <input type="radio" checked={i === hookIdx} onChange={() => setHookIdx(i)} className="mt-1" />
@@ -406,10 +406,10 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
                       <span className={`rounded px-2 py-0.5 font-bold ${h.band === "FUERTE" ? "bg-emerald-500/15 text-emerald-300" : h.band === "VALE" ? "bg-amber-500/15 text-amber-300" : "bg-rose-500/15 text-rose-300"}`}>
                         {h.verdict} · {h.band}
                       </span>
-                      <span className="text-slate-400">{h.formula}</span>
-                      {h.keep && <span className="text-violet-300">★ de los 2 mejores</span>}
+                      <span className="text-ink-400">{h.formula}</span>
+                      {h.keep && <span className="text-brand-300">★ de los 2 mejores</span>}
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">Para subirlo: {h.fix}</p>
+                    <p className="mt-1 text-xs text-ink-500">Para subirlo: {h.fix}</p>
                   </div>
                   <CopyButton text={h.hook} />
                 </label>
@@ -418,7 +418,7 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
             <button
               onClick={regenerate}
               disabled={busy !== ""}
-              className="mt-4 rounded-lg border border-violet-500 px-4 py-2 text-sm text-violet-200 hover:bg-violet-500/10 disabled:opacity-50"
+              className="mt-4 rounded-lg border border-brand-500 px-4 py-2 text-sm text-brand-200 hover:bg-brand-500/10 disabled:opacity-50"
             >
               {busy === "script" ? "Reescribiendo…" : "Reescribir guion y SEO con este título y gancho"}
             </button>
@@ -435,17 +435,17 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
               />
               <div className="space-y-3">
                 {scriptRes.beats.map((b, i) => (
-                  <div key={i} className="grid gap-3 rounded-lg border border-slate-800 p-3 md:grid-cols-[90px_1fr_220px]">
+                  <div key={i} className="grid gap-3 rounded-lg border border-ink-800 p-3 md:grid-cols-[90px_1fr_220px]">
                     <div className="text-xs">
-                      <p className="font-mono text-slate-400">{mmss(b.start)}</p>
-                      <p className="mt-1 font-semibold uppercase text-violet-300">{b.section}</p>
+                      <p className="font-mono text-ink-400">{mmss(b.start)}</p>
+                      <p className="mt-1 font-semibold uppercase text-brand-300">{b.section}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-slate-200">{b.label}</p>
-                      <p className="mt-1 whitespace-pre-line text-sm text-slate-300">{b.say}</p>
+                      <p className="text-sm font-medium text-ink-200">{b.label}</p>
+                      <p className="mt-1 whitespace-pre-line text-sm text-ink-300">{b.say}</p>
                     </div>
-                    <p className="text-xs text-slate-400">
-                      <span className="font-semibold text-slate-500">[EN PANTALLA]</span> {b.onScreen}
+                    <p className="text-xs text-ink-400">
+                      <span className="font-semibold text-ink-500">[EN PANTALLA]</span> {b.onScreen}
                     </p>
                   </div>
                 ))}
@@ -456,23 +456,23 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
 
               {scriptRes.chapters.length > 0 && (
                 <>
-                  <h3 className="mt-6 text-sm font-semibold text-slate-300">Capítulos</h3>
-                  <pre className="mt-2 rounded-lg bg-slate-950 p-3 text-sm text-slate-300">
+                  <h3 className="mt-6 text-sm font-semibold text-ink-300">Capítulos</h3>
+                  <pre className="mt-2 rounded-lg bg-ink-950 p-3 text-sm text-ink-300">
                     {scriptRes.chapters.map((c) => `${mmss(c.start)} ${c.title}`).join("\n")}
                   </pre>
-                  <p className="mt-1 text-xs text-slate-500">Tiempos estimados: ajústalos tras editar.</p>
+                  <p className="mt-1 text-xs text-ink-500">Tiempos estimados: ajústalos tras editar.</p>
                 </>
               )}
 
               {scriptRes.shorts.length > 0 && (
                 <>
-                  <h3 className="mt-6 text-sm font-semibold text-slate-300">3 Shorts que salen de este vídeo</h3>
-                  <div className="mt-2 grid gap-3 md:grid-cols-3">
+                  <h3 className="mt-6 text-sm font-semibold text-ink-300">3 Shorts que salen de este vídeo</h3>
+                  <div className="mt-2 grid grid-cols-1 gap-3 md:grid-cols-3">
                     {scriptRes.shorts.map((s) => (
-                      <div key={s.title} className="rounded-lg border border-slate-800 p-3 text-sm">
+                      <div key={s.title} className="rounded-lg border border-ink-800 p-3 text-sm">
                         <p className="font-medium text-white">{s.title}</p>
-                        <p className="mt-2 text-slate-300">«{s.firstLine}»</p>
-                        <p className="mt-2 text-xs text-slate-500">De: {s.fromBeat} · {s.why}</p>
+                        <p className="mt-2 text-ink-300">«{s.firstLine}»</p>
+                        <p className="mt-2 text-xs text-ink-500">De: {s.fromBeat} · {s.why}</p>
                       </div>
                     ))}
                   </div>
@@ -485,36 +485,36 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
             <Card>
               <SectionTitle n={4} title="SEO" hint="Las 2 primeras líneas son lo único que se ve sin desplegar." />
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-slate-300">Descripción</h3>
+                <h3 className="text-sm font-semibold text-ink-300">Descripción</h3>
                 <CopyButton text={fullDescription(seoRes, scriptRes?.chapters ?? [])} />
               </div>
-              <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-slate-950 p-3 text-sm text-slate-300">
+              <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-ink-950 p-3 text-sm text-ink-300">
                 {fullDescription(seoRes, scriptRes?.chapters ?? [])}
               </pre>
 
               <div className="mt-4 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-slate-300">Etiquetas ({seoRes.tags.length})</h3>
+                <h3 className="text-sm font-semibold text-ink-300">Etiquetas ({seoRes.tags.length})</h3>
                 <CopyButton text={seoRes.tags.join(", ")} />
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {seoRes.tags.map((t) => (
-                  <span key={t} className="rounded bg-slate-800 px-2 py-0.5 text-xs text-slate-300">{t}</span>
+                  <span key={t} className="rounded bg-ink-800 px-2 py-0.5 text-xs text-ink-300">{t}</span>
                 ))}
               </div>
 
               <div className="mt-4 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-slate-300">Comentario fijado</h3>
+                <h3 className="text-sm font-semibold text-ink-300">Comentario fijado</h3>
                 <CopyButton text={seoRes.pinnedComment} />
               </div>
-              <p className="mt-1 text-sm text-slate-300">{seoRes.pinnedComment}</p>
+              <p className="mt-1 text-sm text-ink-300">{seoRes.pinnedComment}</p>
 
-              <h3 className="mt-4 text-sm font-semibold text-slate-300">Prueba de búsquedas</h3>
-              <p className="text-xs text-slate-500">Cada búsqueda que quieres ganar debería estar en el título y en las 2 primeras líneas.</p>
+              <h3 className="mt-4 text-sm font-semibold text-ink-300">Prueba de búsquedas</h3>
+              <p className="text-xs text-ink-500">Cada búsqueda que quieres ganar debería estar en el título y en las 2 primeras líneas.</p>
               <table className="mt-2 w-full text-sm">
                 <tbody>
                   {seoRes.queryTest.map((q) => (
-                    <tr key={q.query} className="border-t border-slate-800">
-                      <td className="py-1.5 text-slate-300">{q.query}</td>
+                    <tr key={q.query} className="border-t border-ink-800">
+                      <td className="py-1.5 text-ink-300">{q.query}</td>
                       <td className={q.inTitle ? "text-emerald-400" : "text-rose-400"}>{q.inTitle ? "✓" : "✗"} título</td>
                       <td className={q.inTop ? "text-emerald-400" : "text-rose-400"}>{q.inTop ? "✓" : "✗"} 2 primeras líneas</td>
                     </tr>
@@ -554,7 +554,7 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
                     a.click();
                     URL.revokeObjectURL(a.href);
                   }}
-                  className="rounded px-2 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                  className="rounded px-2 py-1 text-xs text-ink-400 hover:bg-ink-800 hover:text-ink-200"
                 >
                   Descargar .md
                 </button>
@@ -564,7 +564,7 @@ export default function PackPage({ searchParams }: { searchParams: Promise<Recor
         </>
       )}
 
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-ink-600">
         La IA puede equivocarse: revisa el pack antes de grabar. Método de título, gancho y guion
         adaptado de youtube-agent-skill (licencia MIT).
       </p>
@@ -580,21 +580,21 @@ function IdeaCard({ idea: i, onPack, disabled }: { idea: PackIdea; onPack: () =>
         ? "bg-amber-500/15 text-amber-300"
         : "bg-rose-500/15 text-rose-300";
   return (
-    <div className="rounded-lg border border-slate-800 p-4">
+    <div className="rounded-lg border border-ink-800 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`rounded px-2 py-0.5 text-xs font-bold ${badge}`}>{i.verdict} · {i.score}</span>
-            <span className="text-xs text-slate-500">{i.format === "short" ? "Short" : "Vídeo largo"} · esfuerzo {i.effort}</span>
+            <span className="text-xs text-ink-500">{i.format === "short" ? "Short" : "Vídeo largo"} · esfuerzo {i.effort}</span>
           </div>
           <p className="mt-2 font-medium text-white">{i.title}</p>
-          <p className="mt-1 text-sm text-slate-300">{i.angle}</p>
-          <p className="mt-1 text-xs text-slate-500">Prueba: {i.evidence}</p>
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-1 text-sm text-ink-300">{i.angle}</p>
+          <p className="mt-1 text-xs text-ink-500">Prueba: {i.evidence}</p>
+          <p className="mt-2 text-xs text-ink-400">
             Búsqueda «{i.keyword}» · demanda {i.demand}/100 · IA {i.worth}/100 · encaje {formatX(i.fit)}
           </p>
           {i.searches.length > 0 && (
-            <p className="mt-1 text-xs text-slate-500">La gente busca: {i.searches.join(" · ")}</p>
+            <p className="mt-1 text-xs text-ink-500">La gente busca: {i.searches.join(" · ")}</p>
           )}
           <div className="mt-2">
             <PlanButtons
@@ -614,7 +614,7 @@ function IdeaCard({ idea: i, onPack, disabled }: { idea: PackIdea; onPack: () =>
         <button
           onClick={onPack}
           disabled={disabled}
-          className="shrink-0 rounded-lg bg-violet-600 px-3 py-2 text-sm font-medium text-white hover:bg-violet-500 disabled:opacity-50"
+          className="shrink-0 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50"
         >
           Crear pack →
         </button>
@@ -624,25 +624,25 @@ function IdeaCard({ idea: i, onPack, disabled }: { idea: PackIdea; onPack: () =>
 }
 
 function Card({ children }: { children: ReactNode }) {
-  return <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">{children}</section>;
+  return <section className="card p-6">{children}</section>;
 }
 
 function SectionTitle({ n, title, hint }: { n: number; title: string; hint: string }) {
   return (
     <div className="mb-4">
       <h2 className="text-lg font-semibold text-white">
-        <span className="mr-2 text-violet-400">{n}.</span>
+        <span className="mr-2 text-brand-400">{n}.</span>
         {title}
       </h2>
-      <p className="text-xs text-slate-500">{hint}</p>
+      <p className="text-xs text-ink-500">{hint}</p>
     </div>
   );
 }
 
 function Progress({ text }: { text: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/60 px-4 py-3 text-sm text-slate-300">
-      <span className="h-3 w-3 animate-pulse rounded-full bg-violet-500" />
+    <div className="flex items-center gap-3 rounded-lg border border-ink-800 bg-ink-900/60 px-4 py-3 text-sm text-ink-300">
+      <span className="h-3 w-3 animate-pulse rounded-full bg-brand-500" />
       {text}
     </div>
   );

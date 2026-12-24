@@ -2,59 +2,121 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+import Icon, { type IconName } from "@/components/Icon";
 
-const NAV = [
-  { href: "/", label: "Dashboard", icon: "📊" },
-  { href: "/channel", label: "Análisis", icon: "🧠" },
-  { href: "/research", label: "Investigar", icon: "💡" },
-  { href: "/pack", label: "Crear vídeo", icon: "🎬" },
-  { href: "/course", label: "Crear curso", icon: "🎓" },
-  { href: "/calendar", label: "Calendario", icon: "📅" },
-  { href: "/scheduled", label: "Programadas", icon: "⏱️" },
-  { href: "/keywords", label: "Keywords", icon: "🔍" },
-  { href: "/optimizer", label: "Optimizador", icon: "🚀" },
-  { href: "/review", label: "Revisión 48-72 h", icon: "🩺" },
-  { href: "/assistant", label: "Asistente IA", icon: "✨" },
-  { href: "/comments", label: "Comentarios", icon: "💬" },
-  { href: "/competitors", label: "Competidores", icon: "🎯" },
+const NAV: { title?: string; items: { href: string; label: string; icon: IconName }[] }[] = [
+  {
+    items: [
+      { href: "/", label: "Dashboard", icon: "home" },
+      { href: "/assistant", label: "Asistente IA", icon: "spark" },
+    ],
+  },
+  {
+    title: "Tu canal",
+    items: [
+      { href: "/channel", label: "Análisis", icon: "chart" },
+      { href: "/review", label: "Revisión 48-72 h", icon: "pulse" },
+      { href: "/comments", label: "Comentarios", icon: "chat" },
+    ],
+  },
+  {
+    title: "Ideas",
+    items: [
+      { href: "/research", label: "Investigar", icon: "bulb" },
+      { href: "/keywords", label: "Keywords", icon: "search" },
+      { href: "/competitors", label: "Competidores", icon: "target" },
+    ],
+  },
+  {
+    title: "Crear",
+    items: [
+      { href: "/pack", label: "Crear vídeo", icon: "video" },
+      { href: "/course", label: "Crear curso", icon: "course" },
+      { href: "/optimizer", label: "Optimizador", icon: "sliders" },
+    ],
+  },
+  {
+    title: "Planificar",
+    items: [
+      { href: "/calendar", label: "Calendario", icon: "calendar" },
+      { href: "/scheduled", label: "Programadas", icon: "clock" },
+    ],
+  },
 ];
+
+function Logo() {
+  return (
+    <Link href="/" className="flex items-center gap-2.5">
+      <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-white">
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
+          <path d="M7 4.800v14.400a1 1 0 0 0 1.500.860l12-7.200a1 1 0 0 0 0-1.720l-12-7.200A1 1 0 0 0 7 4.800Z" />
+        </svg>
+      </span>
+      <span className="text-lg font-semibold tracking-tight text-white">TubeIQ</span>
+    </Link>
+  );
+}
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
   return (
-    <aside className="w-56 shrink-0 border-r border-slate-800 bg-slate-950 flex flex-col">
-      <div className="px-5 py-6">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-violet-600 font-bold text-white">
-            T
-          </span>
-          <span className="text-lg font-bold tracking-tight text-white">
-            Tube<span className="text-violet-400">IQ</span>
-          </span>
-        </Link>
+    <>
+      {/* Barra superior en móvil y tablet */}
+      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-ink-800 bg-ink-950/90 px-4 py-3 backdrop-blur lg:hidden">
+        <Logo />
+        <button
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-controls="menu"
+          aria-label={open ? "Cerrar menú" : "Abrir menú"}
+          className="grid h-10 w-10 place-items-center rounded-lg text-xl text-ink-200 hover:bg-ink-800"
+        >
+          <Icon name={open ? "close" : "menu"} />
+        </button>
       </div>
-      <nav className="flex flex-col gap-1 px-3">
-        {NAV.map((item) => {
-          const active = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                active
-                  ? "bg-violet-600/20 text-violet-300"
-                  : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
-              }`}
-            >
-              <span aria-hidden>{item.icon}</span>
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="mt-auto px-5 py-4 text-xs text-slate-600">
-        Herramientas SEO para YouTube
-      </div>
-    </aside>
+
+      <aside
+        id="menu"
+        className={`${
+          open ? "fixed inset-x-0 bottom-0 top-[65px] z-30 flex" : "hidden"
+        } flex-col overflow-y-auto bg-ink-950 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:border-r lg:border-ink-800`}
+      >
+        <div className="hidden px-5 pb-5 pt-6 lg:block">
+          <Logo />
+        </div>
+        <nav aria-label="Principal" className="flex flex-col gap-5 px-3 py-4 lg:pt-0">
+          {NAV.map((group, i) => (
+            <div key={group.title ?? i}>
+              {group.title && <p className="px-3 pb-1.5 text-xs text-ink-600">{group.title}</p>}
+              <ul className="space-y-0.5">
+                {group.items.map((item) => {
+                  const active = pathname === item.href;
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium lg:py-[7px] ${
+                          active
+                            ? "bg-ink-800 text-white"
+                            : "text-ink-400 hover:bg-ink-900 hover:text-ink-100"
+                        }`}
+                      >
+                        <Icon name={item.icon} className={`text-[15px] ${active ? "text-brand-400" : ""}`} />
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </aside>
+    </>
   );
 }

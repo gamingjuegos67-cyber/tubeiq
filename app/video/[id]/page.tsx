@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -54,14 +55,14 @@ export default function VideoPage() {
   }, [id]);
 
   if (error) return <p className="text-rose-400">{error}</p>;
-  if (!data) return <p className="text-slate-500">Cargando vídeo…</p>;
+  if (!data) return <p className="text-ink-500">Cargando vídeo…</p>;
 
   const { video, analytics } = data;
   const stats = analytics?.stats;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <Link href="/channel" className="text-sm text-slate-400 hover:text-slate-200">
+      <Link href="/channel" className="text-sm text-ink-400 hover:text-ink-200">
         ← Análisis del canal
       </Link>
 
@@ -69,8 +70,8 @@ export default function VideoPage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={video.thumbnail} alt="" className="h-20 w-36 rounded-lg object-cover" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-bold text-white">{video.title}</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="text-2xl font-semibold tracking-tight text-white">{video.title}</h1>
+          <p className="mt-1 text-sm text-ink-400">
             {formatDate(video.publishedAt)} · {formatTime(video.durationSec)} ·{" "}
             {formatNumber(video.views)} vistas
           </p>
@@ -78,7 +79,7 @@ export default function VideoPage() {
         <div className="flex gap-2">
           <Link
             href={`/optimizer?video=${video.id}`}
-            className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-violet-500"
+            className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-500"
           >
             Optimizar
           </Link>
@@ -86,7 +87,7 @@ export default function VideoPage() {
             href={`https://studio.youtube.com/video/${video.id}/analytics`}
             target="_blank"
             rel="noreferrer"
-            className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+            className="rounded-lg border border-ink-700 px-3 py-1.5 text-xs text-ink-300 hover:bg-ink-800"
           >
             Studio ↗
           </a>
@@ -101,7 +102,7 @@ export default function VideoPage() {
         <Notice>
           {data.expired ? "La sesión con Google caducó. " : ""}La retención y el tráfico salen de
           YouTube Analytics.{" "}
-          <a href="/api/auth/google" className="font-medium text-violet-300 underline">
+          <a href="/api/auth/google" className="font-medium text-brand-300 underline">
             Conecta tu cuenta de Google
           </a>
           .
@@ -116,12 +117,12 @@ export default function VideoPage() {
             label="Duración media vista"
             value={formatTime(stats.averageViewDuration)}
             hint={`${stats.averageViewPercentage.toFixed(1).replace(".", ",")} % del vídeo`}
-            icon="⏱️"
+            icon="clock"
           />
           <StatCard
             label="Horas de visualización"
             value={formatNumber(Math.round(stats.minutesWatched / 60))}
-            icon="🕒"
+            icon="clock"
           />
           <StatCard
             label="Suscriptores ganados"
@@ -131,20 +132,20 @@ export default function VideoPage() {
                 ? `1 por cada ${formatNumber(Math.round(stats.views / Math.max(1, stats.subscribersGained)))} vistas`
                 : undefined
             }
-            icon="👥"
+            icon="users"
           />
           <StatCard
             label="Compartido"
             value={formatNumber(stats.shares)}
             hint={`${formatNumber(stats.likes)} likes · ${formatNumber(stats.comments)} comentarios`}
-            icon="🔁"
+            icon="repeat"
           />
         </section>
       )}
 
       {analytics?.retention && analytics.retention.length > 1 && (
-        <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-400">
+        <section className="card p-6">
+          <h2 className="mb-4 text-base font-semibold text-ink-100">
             Retención de la audiencia
           </h2>
           <RetentionChart points={analytics.retention} durationSec={video.durationSec} />
@@ -152,28 +153,28 @@ export default function VideoPage() {
         </section>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {analytics?.traffic && analytics.traffic.length > 0 && (
-          <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-400">
+          <section className="card p-6">
+            <h2 className="mb-4 text-base font-semibold text-ink-100">
               De dónde vienen las vistas
             </h2>
             <TrafficBars sources={analytics.traffic} />
           </section>
         )}
         {analytics?.searchTerms && (
-          <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-400">
+          <section className="card p-6">
+            <h2 className="mb-4 text-base font-semibold text-ink-100">
               Búsquedas que lo encuentran (último año)
             </h2>
             {analytics.searchTerms.length === 0 ? (
-              <p className="text-sm text-slate-500">Ninguna búsqueda registrada.</p>
+              <p className="text-sm text-ink-500">Ninguna búsqueda registrada.</p>
             ) : (
               <ul className="space-y-1.5 text-sm">
                 {analytics.searchTerms.slice(0, 15).map((t) => (
                   <li key={t.term} className="flex justify-between gap-3">
-                    <span className="truncate text-slate-200">{t.term}</span>
-                    <span className="shrink-0 text-slate-400">{formatNumber(t.views)}</span>
+                    <span className="truncate text-ink-200">{t.term}</span>
+                    <span className="shrink-0 text-ink-400">{formatNumber(t.views)}</span>
                   </li>
                 ))}
               </ul>
@@ -220,33 +221,33 @@ function RetentionInsights({ points, durationSec }: { points: RetentionPoint[]; 
     r >= 0.55 ? "por encima de" : r <= 0.45 ? "por debajo de" : "en la media de";
 
   return (
-    <ul className="mt-4 grid gap-2 text-sm text-slate-300 sm:grid-cols-2">
+    <ul className="mt-4 grid gap-2 text-sm text-ink-300 sm:grid-cols-2">
       {durationSec > 45 && (
         <li>
-          🪝 A los 30 s sigue viendo el <b className="text-white">{pct(hook.watch)}</b> de la gente.
+          <Icon name="play" /> A los 30 s sigue viendo el <b className="text-white">{pct(hook.watch)}</b> de la gente.
         </li>
       )}
       <li>
-        ➗ A mitad del vídeo: <b className="text-white">{pct(mid.watch)}</b>. Al final:{" "}
+        <Icon name="chart" /> A mitad del vídeo: <b className="text-white">{pct(mid.watch)}</b>. Al final:{" "}
         <b className="text-white">{pct(end.watch)}</b>.
       </li>
       {drop.i > 0 && drop.d < -0.02 && (
         <li>
-          📉 Mayor caída en <b className="text-rose-400">{formatTime(points[drop.i].ratio * durationSec)}</b>{" "}
+          <Icon name="drop" /> Mayor caída en <b className="text-rose-400">{formatTime(points[drop.i].ratio * durationSec)}</b>{" "}
           ({pct(-drop.d)} se van). Revisa qué pasa ahí.
         </li>
       )}
       {spike.i > 0 && spike.d > 0.02 && (
         <li>
-          🔁 La gente rebobina o salta a{" "}
+          <Icon name="repeat" /> La gente rebobina o salta a{" "}
           <b className="text-emerald-400">{formatTime(points[spike.i].ratio * durationSec)}</b>: es el
           momento más interesante.
         </li>
       )}
       <li>
-        🚀 La intro (primer 10 %) está {vsSimilar(introRel)} vídeos similares de YouTube.
+        <Icon name="trend" /> La intro (primer 10 %) está {vsSimilar(introRel)} vídeos similares de YouTube.
       </li>
-      <li>📊 En conjunto, la retención está {vsSimilar(allRel)} vídeos similares.</li>
+      <li><Icon name="chart" /> En conjunto, la retención está {vsSimilar(allRel)} vídeos similares.</li>
     </ul>
   );
 }

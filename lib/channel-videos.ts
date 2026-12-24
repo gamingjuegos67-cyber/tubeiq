@@ -114,7 +114,7 @@ async function fetchAll(channelId: string): Promise<ChannelVideo[]> {
   const uploads = ch.items[0]?.contentDetails.relatedPlaylists.uploads;
   if (!uploads) return [];
 
-  const ids: string[] = [];
+  let ids: string[] = [];
   let pageToken: string | undefined;
   do {
     const page = await yt<{
@@ -129,6 +129,8 @@ async function fetchAll(channelId: string): Promise<ChannelVideo[]> {
     ids.push(...page.items.map((i) => i.contentDetails.videoId));
     pageToken = page.nextPageToken;
   } while (pageToken && ids.length < MAX_VIDEOS);
+  // YouTube puede repetir un vídeo entre páginas si publicas mientras se leen
+  ids = [...new Set(ids)];
 
   const raw: YtVideo[] = [];
   for (let i = 0; i < ids.length; i += 50) {

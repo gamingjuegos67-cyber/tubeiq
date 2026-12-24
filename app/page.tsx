@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useEffect, useState } from "react";
 import BarChart from "@/components/BarChart";
 import StatCard from "@/components/StatCard";
@@ -50,7 +51,7 @@ export default function DashboardPage() {
   }
 
   if (error) return <p className="text-rose-400">{error}</p>;
-  if (!data) return <p className="text-slate-500">Cargando dashboard…</p>;
+  if (!data) return <p className="text-ink-500">Cargando dashboard…</p>;
 
   const totalViews30d = data.viewsSeries.reduce((s, d) => s + d.value, 0);
   const totalSubs30d = data.subsSeries.reduce((s, d) => s + d.value, 0);
@@ -60,8 +61,8 @@ export default function DashboardPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <header>
-        <h1 className="text-2xl font-bold text-white">Dashboard del canal</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-3xl font-semibold tracking-tight text-white">Dashboard del canal</h1>
+        <p className="mt-1 text-sm text-ink-400">
           {data.channel.title}
           {source === "mock" && (
             <span className="ml-2 rounded bg-amber-500/15 px-2 py-0.5 text-xs text-amber-400">
@@ -93,28 +94,28 @@ export default function DashboardPage() {
         <StatCard
           label="Suscriptores"
           value={formatNumber(data.channel.subscribers)}
-          icon="👥"
+          icon="users"
         />
         <StatCard
           label="Vistas totales"
           value={formatNumber(data.channel.totalViews)}
-          icon="👁️"
+          icon="eye"
         />
         <StatCard
           label="Vídeos"
           value={formatNumber(data.channel.videoCount)}
-          icon="🎬"
+          icon="video"
         />
         <StatCard
           label={isReal ? "Vistas (30 días)" : "Vistas (30 días, estimadas)"}
           value={formatNumber(totalViews30d)}
           hint={`${totalSubs30d >= 0 ? "+" : "−"}${formatNumber(Math.abs(totalSubs30d))} suscriptores`}
-          icon="📈"
+          icon="trend"
         />
       </section>
 
-      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-400">
+      <section className="card p-6">
+        <h2 className="mb-4 text-base font-semibold text-ink-100">
           Vistas diarias — últimos 30 días
           {source === "api" && !isReal && (
             <span className="ml-2 normal-case tracking-normal text-amber-400">(estimación)</span>
@@ -122,7 +123,7 @@ export default function DashboardPage() {
         </h2>
         <BarChart data={data.viewsSeries} />
         {isReal && data.viewsSeries.length > 0 && (
-          <p className="mt-3 text-xs text-slate-500">
+          <p className="mt-3 text-xs text-ink-500">
             Del {data.viewsSeries[0].date} al{" "}
             {data.viewsSeries[data.viewsSeries.length - 1].date}. YouTube Analytics publica
             los datos con 2-3 días de retraso.
@@ -130,8 +131,8 @@ export default function DashboardPage() {
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-400">
+      <section className="card p-6">
+        <h2 className="mb-4 text-base font-semibold text-ink-100">
           Vídeos con mejor rendimiento
         </h2>
         <VideoTable videos={data.topVideos} />
@@ -152,10 +153,10 @@ function AnalyticsBanner({
   if (status === "real") {
     return (
       <div className="flex items-center justify-between rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
-        <span>✅ Vistas diarias reales de YouTube Analytics.</span>
+        <span><Icon name="check" /> Vistas diarias reales de YouTube Analytics.</span>
         <button
           onClick={onDisconnect}
-          className="rounded px-3 py-1 text-xs text-slate-300 hover:bg-slate-800"
+          className="rounded px-3 py-1 text-xs text-ink-300 hover:bg-ink-800"
         >
           Desconectar
         </button>
@@ -176,7 +177,7 @@ function AnalyticsBanner({
       {oauthConfigured && (
         <a
           href="/api/auth/google"
-          className="rounded-lg bg-violet-600 px-4 py-1.5 font-medium text-white hover:bg-violet-500"
+          className="rounded-lg bg-brand-600 px-4 py-1.5 font-medium text-white hover:bg-brand-500"
         >
           Conectar YouTube Analytics
         </a>

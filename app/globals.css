@@ -1,18 +1,128 @@
 @import "tailwindcss";
 
-:root {
-  --background: #020617;
-  --foreground: #e2e8f0;
+/* Paleta de TubeIQ: grafito neutro + un solo color de marca.
+   Para cambiar el aspecto de toda la app basta con tocar estos valores. */
+@theme {
+  --color-ink-50: #f7f8f9;
+  --color-ink-100: #eeeff2;
+  --color-ink-200: #dfe1e6;
+  --color-ink-300: #c3c7cf;
+  --color-ink-400: #a2a7b2;
+  --color-ink-500: #888e9a;
+  --color-ink-600: #747a87;
+  --color-ink-700: #363a43;
+  --color-ink-800: #252830;
+  --color-ink-900: #16181d;
+  --color-ink-950: #0d0e11;
+
+  --color-brand-200: #cbdaff;
+  --color-brand-300: #a3bfff;
+  --color-brand-400: #7ba2ff;
+  --color-brand-500: #4f83ff;
+  --color-brand-600: #2f66ee;
+  --color-brand-700: #2453c9;
+
+  --radius-lg: 0.625rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+/* Superficie base de todos los paneles */
+@utility card {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-ink-800);
+  background: var(--color-ink-900);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scrollbar-color: var(--color-ink-700) transparent;
+  }
+
+  body {
+    background: var(--color-ink-950);
+    color: var(--color-ink-200);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button,
+  select,
+  summary,
+  label:has(input[type="checkbox"], input[type="file"]) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      border-color 150ms,
+      opacity 150ms,
+      box-shadow 150ms,
+      scale 100ms;
+  }
+
+  button:active:not(:disabled) {
+    scale: 0.98;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-400);
+    outline-offset: 2px;
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]):focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 3px rgb(79 131 255 / 0.2);
+  }
+
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    accent-color: var(--color-brand-500);
+  }
+
+  ::selection {
+    background: rgb(79 131 255 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

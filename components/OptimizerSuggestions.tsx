@@ -90,26 +90,26 @@ export default function OptimizerSuggestions(props: {
   const missing = top.filter((i) => !tagSet.has(i.keyword)).slice(0, 8).map((i) => i.keyword);
 
   return (
-    <section className="space-y-5 rounded-xl border border-violet-500/30 bg-violet-500/5 p-5">
+    <section className="space-y-5 rounded-xl border border-brand-500/30 bg-brand-500/5 p-5">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-violet-300">Palabras clave sugeridas</h2>
+          <h2 className="text-base font-semibold text-ink-100">Palabras clave sugeridas</h2>
           <button
             onClick={() => searchKeywords(props.keyword || props.seed)}
             disabled={kwLoading || !(props.keyword || props.seed)}
-            className="text-xs text-violet-300 hover:text-violet-200 disabled:opacity-50"
+            className="text-xs text-brand-300 hover:text-brand-200 disabled:opacity-50"
           >
             Buscar con «{(props.keyword || props.seed).slice(0, 30)}»
           </button>
         </div>
-        <p className="mb-2 text-xs text-slate-500">
+        <p className="mb-2 text-xs text-ink-500">
           Búsquedas reales del autocompletado de YouTube{kwSeed ? ` sobre «${kwSeed}»` : ""}. Pulsa una para
           usarla como palabra clave; <b>+</b> la añade a las etiquetas.
         </p>
         {kwLoading ? (
-          <p className="text-sm text-slate-400">Buscando…</p>
+          <p className="text-sm text-ink-400">Buscando…</p>
         ) : top.length === 0 ? (
-          <p className="text-sm text-slate-500">Sin sugerencias para este tema.</p>
+          <p className="text-sm text-ink-500">Sin sugerencias para este tema.</p>
         ) : (
           <>
             <div className="flex flex-wrap gap-2">
@@ -117,7 +117,7 @@ export default function OptimizerSuggestions(props: {
                 <span
                   key={i.keyword}
                   className={`inline-flex items-center overflow-hidden rounded-full text-xs ${
-                    props.keyword === i.keyword ? "bg-violet-600 text-white" : "bg-slate-800 text-slate-300"
+                    props.keyword === i.keyword ? "bg-brand-600 text-white" : "bg-ink-800 text-ink-300"
                   }`}
                 >
                   <button onClick={() => props.onKeyword(i.keyword)} className="px-2.5 py-1 hover:bg-white/10" title="Usar como palabra clave">
@@ -132,7 +132,7 @@ export default function OptimizerSuggestions(props: {
               ))}
             </div>
             {missing.length > 0 && (
-              <button onClick={() => props.onAddTags(missing)} className="mt-3 text-xs text-violet-300 hover:text-violet-200">
+              <button onClick={() => props.onAddTags(missing)} className="mt-3 text-xs text-brand-300 hover:text-brand-200">
                 + Añadir las {missing.length} más buscadas a las etiquetas
               </button>
             )}
@@ -142,16 +142,16 @@ export default function OptimizerSuggestions(props: {
 
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-violet-300">Títulos sugeridos</h2>
+          <h2 className="text-base font-semibold text-ink-100">Títulos sugeridos</h2>
           <button
             onClick={suggestTitles}
             disabled={tLoading || !(props.keyword || props.title)}
-            className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-violet-500 disabled:opacity-50"
+            className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-500 disabled:opacity-50"
           >
             {tLoading ? "Escribiendo títulos… (hasta 1 min)" : titles ? "Otros 10 títulos" : "Sugerir 10 títulos con IA"}
           </button>
         </div>
-        <p className="mb-2 text-xs text-slate-500">
+        <p className="mb-2 text-xs text-ink-500">
           Basados en la palabra clave, el título actual y lo que funciona en tu canal. Ordenados por encaje.
         </p>
         {error && <p className="text-sm text-rose-400">{error}</p>}
@@ -160,20 +160,20 @@ export default function OptimizerSuggestions(props: {
             {titles.map((t) => {
               const lint = lintTitle(t.title);
               return (
-                <li key={t.title} className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
+                <li key={t.title} className="rounded-lg border border-ink-800 bg-ink-950/60 p-3">
                   <p className="text-sm text-white">{t.title}</p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-ink-500">
                     {lint.chars} car. · encaje con tu canal{" "}
                     <span className={t.fit >= 1.05 ? "text-emerald-400" : t.fit <= 0.95 ? "text-rose-400" : ""}>{formatX(t.fit)}</span>
                     {lint.issues.filter((i) => i.kind !== "móvil").map((i) => (
                       <span key={i.message} className="ml-2 text-amber-400/90">· {i.message}</span>
                     ))}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">{t.why}</p>
+                  <p className="mt-1 text-xs text-ink-500">{t.why}</p>
                   <div className="mt-2 flex gap-2">
                     <button
                       onClick={() => props.onUseTitle(t.title)}
-                      className="rounded border border-slate-700 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800"
+                      className="rounded border border-ink-700 px-2.5 py-1 text-xs text-ink-300 hover:bg-ink-800"
                     >
                       Usar en el formulario
                     </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import TrafficBars from "@/components/TrafficBars";
@@ -24,9 +25,9 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 function xColor(n: number | null): string {
-  if (n === null) return "text-slate-500";
+  if (n === null) return "text-ink-500";
   if (n >= 2) return "text-emerald-400";
-  if (n >= 1) return "text-slate-200";
+  if (n >= 1) return "text-ink-200";
   return "text-rose-400";
 }
 
@@ -60,20 +61,20 @@ export default function ChannelPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-white">Análisis del canal</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-3xl font-semibold tracking-tight text-white">Análisis del canal</h1>
+        <p className="mt-1 text-sm text-ink-400">
           Qué funciona en tu canal, según todos tus vídeos publicados.
         </p>
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav className="flex gap-1 rounded-lg bg-slate-900 p-1">
+        <nav className="flex max-w-full gap-1 overflow-x-auto rounded-lg bg-ink-900 p-1">
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`rounded-md px-3 py-1.5 text-sm ${
-                tab === t.id ? "bg-violet-600 text-white" : "text-slate-400 hover:text-slate-200"
+              className={`shrink-0 rounded-md px-3 py-1.5 text-sm ${
+                tab === t.id ? "bg-brand-600 text-white" : "text-ink-400 hover:text-ink-200"
               }`}
             >
               {t.label}
@@ -88,11 +89,11 @@ export default function ChannelPage() {
                 onClick={() => setKind(k.id)}
                 className={`rounded-full border px-3 py-1 text-xs ${
                   kind === k.id
-                    ? "border-violet-500 bg-violet-500/15 text-violet-300"
-                    : "border-slate-700 text-slate-400 hover:text-slate-200"
+                    ? "border-brand-500 bg-brand-500/15 text-brand-300"
+                    : "border-ink-700 text-ink-400 hover:text-ink-200"
                 }`}
               >
-                {k.label} {videos && <span className="text-slate-500">({counts[k.id]})</span>}
+                {k.label} {videos && <span className="text-ink-500">({counts[k.id]})</span>}
               </button>
             ))}
           </div>
@@ -106,7 +107,7 @@ export default function ChannelPage() {
       ) : error ? (
         <p className="text-rose-400">{error}</p>
       ) : !videos || !patterns ? (
-        <p className="text-slate-500">
+        <p className="text-ink-500">
           Analizando todos tus vídeos… la primera vez tarda unos 20-30 segundos.
         </p>
       ) : tab === "patterns" ? (
@@ -116,7 +117,7 @@ export default function ChannelPage() {
       )}
 
       {(tab === "patterns" || tab === "outliers") && (
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-ink-600">
           Atípico = vistas del vídeo ÷ vistas habituales (mediana de los 30 vídeos del mismo
           tipo publicados más cerca en el tiempo). Los vídeos de menos de 7 días no se puntúan.
           Shorts = vídeos de 3 minutos o menos.
@@ -130,8 +131,8 @@ export default function ChannelPage() {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-      <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-400">{title}</h2>
+    <section className="card p-6">
+      <h2 className="mb-4 text-base font-semibold text-ink-100">{title}</h2>
       {children}
     </section>
   );
@@ -140,7 +141,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 function PatternsView({ p }: { p: PatternsResult }) {
   if (!p.enough) {
     return (
-      <p className="text-slate-400">
+      <p className="text-ink-400">
         Hacen falta al menos 12 vídeos de este tipo con más de una semana para sacar patrones
         (hay {p.analyzed}).
       </p>
@@ -156,42 +157,42 @@ function PatternsView({ p }: { p: PatternsResult }) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-violet-500/30 bg-violet-500/10 p-6">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-violet-300">
+      <section className="rounded-xl border border-brand-500/30 bg-brand-500/10 p-6">
+        <h2 className="mb-3 text-base font-semibold text-ink-100">
           Qué hacer en tu próximo vídeo
         </h2>
-        <ul className="space-y-2 text-sm text-slate-200">
+        <ul className="space-y-2 text-sm text-ink-200">
           {works[0] && (
             <li>
-              ✍️ {works[0].advice} Esos títulos consiguen{" "}
+              <Icon name="pencil" /> {works[0].advice} Esos títulos consiguen{" "}
               <b className="text-emerald-400">{formatX(works[0].lift)}</b> tus vistas habituales.
             </li>
           )}
           {p.bestWords[0] && (
             <li>
-              🔑 Habla de <b>«{p.bestWords.slice(0, 3).map((w) => w.word).join("», «")}»</b>: son
+              <Icon name="key" /> Habla de <b>«{p.bestWords.slice(0, 3).map((w) => w.word).join("», «")}»</b>: son
               las palabras de tus títulos con más tirón.
             </li>
           )}
           {bestDay && bestHour && (
             <li>
-              🕒 Tus vídeos publicados en <b>{bestDay.label.toLowerCase()}</b> y entre las{" "}
+              <Icon name="clock" /> Tus vídeos publicados en <b>{bestDay.label.toLowerCase()}</b> y entre las{" "}
               <b>{bestHour.label}</b> rinden mejor.
             </li>
           )}
           {bestDuration && (
             <li>
-              ⏱️ Duración que mejor te funciona: <b>{bestDuration.label}</b>.
+              <Icon name="clock" /> Duración que mejor te funciona: <b>{bestDuration.label}</b>.
             </li>
           )}
           {fails[0] && (
             <li>
-              ⚠️ Evita: <b>{fails[0].label.toLowerCase()}</b> ({formatX(fails[0].lift)} tus
+              <Icon name="alert" /> Evita: <b>{fails[0].label.toLowerCase()}</b> ({formatX(fails[0].lift)} tus
               vistas habituales).
             </li>
           )}
         </ul>
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-ink-500">
           Basado en {p.analyzed} vídeos. Son correlaciones, no garantías.
         </p>
       </section>
@@ -200,7 +201,7 @@ function PatternsView({ p }: { p: PatternsResult }) {
         {works.length ? (
           <FeatureList features={works} positive />
         ) : (
-          <p className="text-sm text-slate-500">Ningún rasgo destaca claramente.</p>
+          <p className="text-sm text-ink-500">Ningún rasgo destaca claramente.</p>
         )}
       </Card>
 
@@ -210,7 +211,7 @@ function PatternsView({ p }: { p: PatternsResult }) {
         </Card>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Card title="Día de publicación">
           <Bars data={p.weekday} />
         </Card>
@@ -223,11 +224,11 @@ function PatternsView({ p }: { p: PatternsResult }) {
           </Card>
         )}
         <Card title="Palabras en tus títulos">
-          <p className="mb-2 text-xs text-slate-500">Con más tirón</p>
+          <p className="mb-2 text-xs text-ink-500">Con más tirón</p>
           <Chips words={p.bestWords} good />
           {p.worstWords.length > 0 && (
             <>
-              <p className="mb-2 mt-4 text-xs text-slate-500">Con menos tirón</p>
+              <p className="mb-2 mt-4 text-xs text-ink-500">Con menos tirón</p>
               <Chips words={p.worstWords} good={false} />
             </>
           )}
@@ -239,8 +240,8 @@ function PatternsView({ p }: { p: PatternsResult }) {
           <ul className="space-y-4">
             {p.duplicates.map((d) => (
               <li key={d.title} className="text-sm">
-                <p className="text-slate-200">{d.title}</p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="text-ink-200">{d.title}</p>
+                <p className="mt-1 text-xs text-ink-500">
                   {d.videos
                     .map(
                       (v) =>
@@ -264,21 +265,21 @@ function FeatureList({ features, positive }: { features: FeaturePattern[]; posit
     <ol className="space-y-5">
       {features.map((f, i) => (
         <li key={f.id}>
-          <p className="font-medium text-slate-100">
+          <p className="font-medium text-ink-100">
             {i + 1}. {f.label}
           </p>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <p className="mt-0.5 text-xs text-ink-400">
             <b className={positive ? "text-emerald-400" : "text-rose-400"}>{formatX(f.lift)}</b>{" "}
             tus vistas habituales · en el {f.pctTop} % de tus mejores vídeos vs. el {f.pctBottom} %
             de los peores
             {f.count < 8 && <span className="text-amber-400"> · solo {f.count} vídeos, tómalo con cautela</span>}
           </p>
-          <div className="mt-2 grid gap-2 sm:grid-cols-3">
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
             {f.examples.map((v) => (
               <Link
                 key={v.id}
                 href={`/video/${v.id}`}
-                className="flex items-center gap-2 rounded-lg bg-slate-800/50 p-2 hover:bg-slate-800"
+                className="flex items-center gap-2 rounded-lg bg-ink-800/50 p-2 hover:bg-ink-800"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={v.thumbnail} alt="" className="h-9 w-16 shrink-0 rounded object-cover" />
@@ -286,7 +287,7 @@ function FeatureList({ features, positive }: { features: FeaturePattern[]; posit
                   <span className={`block text-xs font-semibold ${xColor(v.outlier)}`}>
                     {formatX(v.outlier)}
                   </span>
-                  <span className="block truncate text-xs text-slate-300">{v.title}</span>
+                  <span className="block truncate text-xs text-ink-300">{v.title}</span>
                 </span>
               </Link>
             ))}
@@ -303,15 +304,15 @@ function Bars({ data }: { data: BucketPattern[] }) {
     <ul className="space-y-2">
       {data.map((d) => (
         <li key={d.label} className="grid grid-cols-[90px_1fr_80px] items-center gap-3 text-xs">
-          <span className="text-slate-400">{d.label}</span>
-          <span className="h-2.5 rounded-full bg-slate-800">
+          <span className="text-ink-400">{d.label}</span>
+          <span className="h-2.5 rounded-full bg-ink-800">
             <span
-              className={`block h-2.5 rounded-full ${d.median >= 1 ? "bg-violet-500" : "bg-slate-600"}`}
+              className={`block h-2.5 rounded-full ${d.median >= 1 ? "bg-brand-500" : "bg-ink-600"}`}
               style={{ width: `${(d.median / max) * 100}%` }}
             />
           </span>
-          <span className="text-right text-slate-300">
-            {formatX(d.median)} <span className="text-slate-600">({d.count})</span>
+          <span className="text-right text-ink-300">
+            {formatX(d.median)} <span className="text-ink-600">({d.count})</span>
           </span>
         </li>
       ))}
@@ -365,12 +366,12 @@ function OutliersView({ videos }: { videos: ChannelVideo[] }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar en tus vídeos…"
-          className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 placeholder:text-slate-600 focus:border-violet-500 focus:outline-none"
+          className="flex-1 rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-sm text-ink-200 placeholder:text-ink-600 focus:border-brand-500 focus:outline-none"
         />
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as Sort)}
-          className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200"
+          className="rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-sm text-ink-200"
         >
           <option value="top">Más por encima de lo habitual</option>
           <option value="bottom">Más por debajo de lo habitual</option>
@@ -380,7 +381,7 @@ function OutliersView({ videos }: { videos: ChannelVideo[] }) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-800 text-left text-xs uppercase tracking-wide text-slate-500">
+            <tr className="border-b border-ink-800 text-left text-xs text-ink-500">
               <th className="py-2 pr-4 font-medium">Vídeo</th>
               <th className="py-2 pr-4 font-medium">Atípico</th>
               <th className="py-2 pr-4 font-medium">Vistas</th>
@@ -391,7 +392,7 @@ function OutliersView({ videos }: { videos: ChannelVideo[] }) {
           </thead>
           <tbody>
             {list.slice(0, limit).map((v) => (
-              <tr key={v.id} className="border-b border-slate-800/60 last:border-0">
+              <tr key={v.id} className="border-b border-ink-800/60 last:border-0">
                 <td className="max-w-sm py-2.5 pr-4">
                   <Link
                     href={`/video/${v.id}`}
@@ -400,19 +401,19 @@ function OutliersView({ videos }: { videos: ChannelVideo[] }) {
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={v.thumbnail} alt="" className="h-9 w-16 shrink-0 rounded object-cover" />
-                    <span className="truncate text-slate-200 hover:underline">{v.title}</span>
+                    <span className="truncate text-ink-200 hover:underline">{v.title}</span>
                   </Link>
                 </td>
                 <td className={`py-2.5 pr-4 font-semibold ${xColor(v.outlier)}`}>
                   {v.outlier === null ? "nuevo" : formatX(v.outlier)}
                 </td>
-                <td className="py-2.5 pr-4 text-slate-300">{formatNumber(v.views)}</td>
-                <td className="py-2.5 pr-4 text-slate-500">{formatNumber(Math.round(v.baseline))}</td>
-                <td className="py-2.5 pr-4 text-slate-400">{formatDate(v.publishedAt)}</td>
+                <td className="py-2.5 pr-4 text-ink-300">{formatNumber(v.views)}</td>
+                <td className="py-2.5 pr-4 text-ink-500">{formatNumber(Math.round(v.baseline))}</td>
+                <td className="py-2.5 pr-4 text-ink-400">{formatDate(v.publishedAt)}</td>
                 <td className="py-2.5">
                   <Link
                     href={`/optimizer?video=${v.id}`}
-                    className="whitespace-nowrap rounded px-2 py-1 text-xs text-violet-300 hover:bg-violet-500/15"
+                    className="whitespace-nowrap rounded px-2 py-1 text-xs text-brand-300 hover:bg-brand-500/15"
                   >
                     Optimizar →
                   </Link>
@@ -425,7 +426,7 @@ function OutliersView({ videos }: { videos: ChannelVideo[] }) {
       {list.length > limit && (
         <button
           onClick={() => setLimit((n) => n + 50)}
-          className="mt-4 w-full rounded-lg border border-slate-700 py-2 text-sm text-slate-300 hover:bg-slate-800"
+          className="mt-4 w-full rounded-lg border border-ink-700 py-2 text-sm text-ink-300 hover:bg-ink-800"
         >
           Ver 50 más
         </button>
@@ -466,7 +467,7 @@ function SearchTermsView() {
       <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
         {state.expired ? "La sesión con Google caducó. " : ""}
         Las búsquedas reales salen de YouTube Analytics.{" "}
-        <a href="/api/auth/google" className="font-medium text-violet-300 underline">
+        <a href="/api/auth/google" className="font-medium text-brand-300 underline">
           Conecta tu cuenta de Google
         </a>{" "}
         para verlas.
@@ -478,7 +479,7 @@ function SearchTermsView() {
   return (
     <Card title="Búsquedas de YouTube que te traen vistas">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-ink-500">
           Lo que la gente escribió en el buscador de YouTube antes de ver tus vídeos. Úsalas en
           títulos, descripciones y etiquetas.
         </p>
@@ -488,7 +489,7 @@ function SearchTermsView() {
             setState((s) => ({ ...s, loading: true }));
             setDays(Number(e.target.value));
           }}
-          className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-200"
+          className="rounded-lg border border-ink-700 bg-ink-900 px-3 py-1.5 text-sm text-ink-200"
         >
           <option value={7}>7 días</option>
           <option value={28}>28 días</option>
@@ -497,15 +498,15 @@ function SearchTermsView() {
         </select>
       </div>
       {state.loading ? (
-        <p className="text-sm text-slate-500">Cargando…</p>
+        <p className="text-sm text-ink-500">Cargando…</p>
       ) : state.error ? (
         <p className="text-sm text-rose-400">{state.error}</p>
       ) : state.terms.length === 0 ? (
-        <p className="text-sm text-slate-500">No hay búsquedas registradas en este periodo.</p>
+        <p className="text-sm text-ink-500">No hay búsquedas registradas en este periodo.</p>
       ) : (
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-800 text-left text-xs uppercase tracking-wide text-slate-500">
+            <tr className="border-b border-ink-800 text-left text-xs text-ink-500">
               <th className="py-2 pr-4 font-medium">Búsqueda</th>
               <th className="w-1/3 py-2 pr-4 font-medium">Vistas</th>
               <th className="py-2 font-medium">Minutos vistos</th>
@@ -513,15 +514,15 @@ function SearchTermsView() {
           </thead>
           <tbody>
             {state.terms.map((t) => (
-              <tr key={t.term} className="border-b border-slate-800/60 last:border-0">
-                <td className="py-2 pr-4 text-slate-200">{t.term}</td>
+              <tr key={t.term} className="border-b border-ink-800/60 last:border-0">
+                <td className="py-2 pr-4 text-ink-200">{t.term}</td>
                 <td className="py-2 pr-4">
                   <div className="flex items-center gap-2">
-                    <span className="h-2 rounded-full bg-violet-500" style={{ width: `${(t.views / maxViews) * 75}%` }} />
-                    <span className="shrink-0 whitespace-nowrap text-slate-300">{formatNumber(t.views)}</span>
+                    <span className="h-2 rounded-full bg-brand-500" style={{ width: `${(t.views / maxViews) * 75}%` }} />
+                    <span className="shrink-0 whitespace-nowrap text-ink-300">{formatNumber(t.views)}</span>
                   </div>
                 </td>
-                <td className="py-2 text-slate-400">{formatNumber(t.minutes)}</td>
+                <td className="py-2 text-ink-400">{formatNumber(t.minutes)}</td>
               </tr>
             ))}
           </tbody>
@@ -563,7 +564,7 @@ function TrafficView() {
       <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
         {state.expired ? "La sesión con Google caducó. " : ""}
         Las fuentes de tráfico salen de YouTube Analytics.{" "}
-        <a href="/api/auth/google" className="font-medium text-violet-300 underline">
+        <a href="/api/auth/google" className="font-medium text-brand-300 underline">
           Conecta tu cuenta de Google
         </a>{" "}
         para verlas.
@@ -580,7 +581,7 @@ function TrafficView() {
   return (
     <Card title="De dónde vienen las vistas de tu canal">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-ink-500">
           {total > 0 && (
             <>
               {formatNumber(total)} vistas · búsqueda {share(search)} % · sugeridos{" "}
@@ -594,7 +595,7 @@ function TrafficView() {
             setState((s) => ({ ...s, loading: true }));
             setDays(Number(e.target.value));
           }}
-          className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-200"
+          className="rounded-lg border border-ink-700 bg-ink-900 px-3 py-1.5 text-sm text-ink-200"
         >
           <option value={7}>7 días</option>
           <option value={28}>28 días</option>
@@ -603,14 +604,14 @@ function TrafficView() {
         </select>
       </div>
       {state.loading ? (
-        <p className="text-sm text-slate-500">Cargando…</p>
+        <p className="text-sm text-ink-500">Cargando…</p>
       ) : state.error ? (
         <p className="text-sm text-rose-400">{state.error}</p>
       ) : (
         <>
           <TrafficBars sources={state.sources} />
           {total > 0 && (
-            <p className="mt-4 text-xs text-slate-500">
+            <p className="mt-4 text-xs text-ink-500">
               {share(search) >= share(suggested)
                 ? "Tu canal vive sobre todo de la búsqueda: cuida palabras clave, títulos y descripciones."
                 : "Tu canal vive sobre todo de los vídeos sugeridos: cuida miniaturas, retención y temas parecidos a los que ya funcionan."}

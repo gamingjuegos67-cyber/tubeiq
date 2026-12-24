@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { FormEvent, useState, type ReactNode } from "react";
 import CopyButton from "@/components/CopyButton";
 import { formatX } from "@/lib/format";
@@ -36,8 +37,8 @@ export default function AssistantPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-white">Asistente IA</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-3xl font-semibold tracking-tight text-white">Asistente IA</h1>
+        <p className="mt-1 text-sm text-ink-400">
           Sugerencias escritas por IA (Gemini) a partir de los datos reales de tu canal: tus
           vídeos atípicos, los patrones de título que te funcionan y las búsquedas que te traen
           vistas.
@@ -50,7 +51,7 @@ export default function AssistantPage() {
             key={t.id}
             onClick={() => setTab(t.id)}
             className={`rounded-lg px-4 py-2 text-left text-sm ${
-              tab === t.id ? "bg-violet-600 text-white" : "bg-slate-900 text-slate-400 hover:text-slate-200"
+              tab === t.id ? "bg-brand-600 text-white" : "bg-ink-900 text-ink-400 hover:text-ink-200"
             }`}
           >
             <span className="block font-medium">{t.label}</span>
@@ -73,7 +74,7 @@ export default function AssistantPage() {
         <DescriptionTab />
       </div>
 
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-ink-600">
         La IA puede equivocarse: revisa cada sugerencia antes de publicar. En el plan gratuito de
         Gemini, Google puede usar lo que se envía (títulos y estadísticas de tu canal) para mejorar
         sus productos.
@@ -101,20 +102,20 @@ function useAi<T>() {
 }
 
 function Panel({ children }: { children: ReactNode }) {
-  return <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">{children}</section>;
+  return <section className="card p-6">{children}</section>;
 }
 
 function Status({ loading, error, meta }: { loading: boolean; error: string | null; meta?: Meta | null }) {
   if (loading)
     return (
-      <p className="animate-pulse text-sm text-violet-300">
+      <p className="animate-pulse text-sm text-brand-300">
         Pensando con los datos de tu canal… (puede tardar hasta 30 s)
       </p>
     );
   if (error) return <p className="text-sm text-rose-400">{error}</p>;
   if (meta?.model)
     return (
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-ink-600">
         Generado con {meta.model} a partir de {meta.videoCount} vídeos
         {meta.hasAnalytics ? " y tus datos de YouTube Analytics" : " (sin Analytics: conecta tu cuenta para más precisión)"}.
       </p>
@@ -123,16 +124,16 @@ function Status({ loading, error, meta }: { loading: boolean; error: string | nu
 }
 
 const input =
-  "w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-600 focus:border-violet-500 focus:outline-none";
+  "w-full rounded-lg border border-ink-700 bg-ink-900 px-4 py-2.5 text-sm text-ink-200 placeholder:text-ink-600 focus:border-brand-500 focus:outline-none";
 const primary =
-  "rounded-lg bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-50";
+  "rounded-lg bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-50";
 
 // ── Coach ──────────────────────────────────────────────────────────────
 
 const PRIORITY: Record<string, string> = {
   alta: "bg-rose-500/15 text-rose-300",
   media: "bg-amber-500/15 text-amber-300",
-  baja: "bg-slate-700/50 text-slate-300",
+  baja: "bg-ink-700/50 text-ink-300",
 };
 
 function CoachTab() {
@@ -140,7 +141,7 @@ function CoachTab() {
   return (
     <Panel>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-ink-400">
           Un diagnóstico de tu canal con las 5 acciones que más impacto tendrían ahora.
         </p>
         <button onClick={() => run({ task: "coach" })} disabled={loading} className={primary}>
@@ -150,42 +151,42 @@ function CoachTab() {
       <Status loading={loading} error={error} meta={data} />
       {data && !loading && (
         <div className="mt-4 space-y-6">
-          <p className="text-base leading-relaxed text-slate-200">{data.summary}</p>
+          <p className="text-base leading-relaxed text-ink-200">{data.summary}</p>
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Lo que ya haces bien</h3>
+            <h3 className="mb-2 text-sm font-semibold text-ink-300">Lo que ya haces bien</h3>
             <ul className="space-y-1.5">
               {data.strengths.map((s) => (
-                <li key={s} className="text-sm text-slate-300">
+                <li key={s} className="text-sm text-ink-300">
                   <span className="text-emerald-400">✓</span> {s}
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Qué hacer</h3>
+            <h3 className="mb-2 text-sm font-semibold text-ink-300">Qué hacer</h3>
             <ol className="space-y-3">
               {data.actions.map((a, i) => (
-                <li key={i} className="rounded-lg bg-slate-950/60 p-4">
+                <li key={i} className="rounded-lg bg-ink-950/60 p-4">
                   <div className="flex items-center gap-2">
                     <span className={`rounded px-2 py-0.5 text-xs font-medium ${PRIORITY[a.priority] ?? PRIORITY.baja}`}>
                       {a.priority}
                     </span>
                     <span className="font-medium text-white">{a.title}</span>
                   </div>
-                  <p className="mt-2 text-sm text-slate-300">{a.detail}</p>
-                  <p className="mt-1.5 text-xs text-slate-500">📊 {a.evidence}</p>
+                  <p className="mt-2 text-sm text-ink-300">{a.detail}</p>
+                  <p className="mt-1.5 text-xs text-ink-500"><Icon name="chart" /> {a.evidence}</p>
                 </li>
               ))}
             </ol>
           </div>
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Próximos 3 vídeos</h3>
+            <h3 className="mb-2 text-sm font-semibold text-ink-300">Próximos 3 vídeos</h3>
             <ul className="space-y-2">
               {data.nextVideos.map((v) => (
-                <li key={v.title} className="flex items-start justify-between gap-3 rounded-lg bg-slate-950/60 p-3">
+                <li key={v.title} className="flex items-start justify-between gap-3 rounded-lg bg-ink-950/60 p-3">
                   <div>
-                    <p className="text-sm font-medium text-slate-200">{v.title}</p>
-                    <p className="mt-0.5 text-xs text-slate-500">{v.why}</p>
+                    <p className="text-sm font-medium text-ink-200">{v.title}</p>
+                    <p className="mt-0.5 text-xs text-ink-500">{v.why}</p>
                   </div>
                   <CopyButton text={v.title} />
                 </li>
@@ -222,23 +223,23 @@ function IdeasTab() {
       </form>
       <Status loading={loading} error={error} meta={data} />
       {data && !loading && (
-        <ul className="mt-4 grid gap-3 md:grid-cols-2">
+        <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
           {data.ideas.map((idea) => (
-            <li key={idea.title} className="flex flex-col rounded-lg bg-slate-950/60 p-4">
+            <li key={idea.title} className="flex flex-col rounded-lg bg-ink-950/60 p-4">
               <div className="flex items-start justify-between gap-2">
                 <p className="font-medium text-white">{idea.title}</p>
                 <CopyButton text={idea.title} />
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-                <span className="rounded bg-violet-600/20 px-2 py-0.5 text-violet-300">
+                <span className="rounded bg-brand-600/20 px-2 py-0.5 text-brand-300">
                   {idea.format === "short" ? "Short" : "Vídeo largo"}
                 </span>
-                <span className="rounded bg-slate-800 px-2 py-0.5 text-slate-300">🔍 {idea.keyword}</span>
+                <span className="rounded bg-ink-800 px-2 py-0.5 text-ink-300"><Icon name="search" /> {idea.keyword}</span>
               </div>
-              <p className="mt-3 text-sm text-slate-300">
-                <span className="text-slate-500">Gancho:</span> “{idea.hook}”
+              <p className="mt-3 text-sm text-ink-300">
+                <span className="text-ink-500">Gancho:</span> “{idea.hook}”
               </p>
-              <p className="mt-2 text-xs text-slate-500">{idea.why}</p>
+              <p className="mt-2 text-xs text-ink-500">{idea.why}</p>
             </li>
           ))}
         </ul>
@@ -275,7 +276,7 @@ function TitlesTab() {
           <select
             value={format}
             onChange={(e) => setFormat(e.target.value as "largo" | "short")}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 text-sm text-slate-200"
+            className="rounded-lg border border-ink-700 bg-ink-900 px-3 text-sm text-ink-200"
           >
             <option value="largo">Vídeo largo</option>
             <option value="short">Short</option>
@@ -302,24 +303,24 @@ function TitlesTab() {
       {data && !loading && (
         <>
           {data.searches.length > 0 && (
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-ink-500">
               Cómo lo busca la gente: {data.searches.slice(0, 6).join(" · ")}
             </p>
           )}
           <ul className="mt-4 space-y-2">
             {data.titles.map((t) => (
-              <li key={t.title} className="flex items-start gap-3 rounded-lg bg-slate-950/60 p-3">
+              <li key={t.title} className="flex items-start gap-3 rounded-lg bg-ink-950/60 p-3">
                 <span
                   title="Encaje con los rasgos de título que funcionan en tu canal"
                   className={`w-12 shrink-0 pt-0.5 text-sm font-bold ${
-                    t.fit >= 1.2 ? "text-emerald-400" : t.fit >= 0.95 ? "text-slate-300" : "text-rose-400"
+                    t.fit >= 1.2 ? "text-emerald-400" : t.fit >= 0.95 ? "text-ink-300" : "text-rose-400"
                   }`}
                 >
                   {formatX(t.fit)}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-slate-100">{t.title}</p>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="text-sm font-medium text-ink-100">{t.title}</p>
+                  <p className="mt-0.5 text-xs text-ink-500">
                     {t.why} · {t.length} caracteres
                   </p>
                 </div>
@@ -327,7 +328,7 @@ function TitlesTab() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-slate-600">
+          <p className="mt-3 text-xs text-ink-600">
             La cifra de la izquierda multiplica el efecto de cada rasgo del título (mayúsculas,
             pregunta, número, longitud…) en tus vídeos largos. Por encima de 1× encaja con lo que
             te funciona.
@@ -384,12 +385,12 @@ function DescriptionTab() {
       {data && !loading && (
         <div className="mt-4 space-y-5">
           <Block title="Descripción" copy={data.description}>
-            <pre className="whitespace-pre-wrap font-sans text-sm text-slate-200">{data.description}</pre>
+            <pre className="whitespace-pre-wrap font-sans text-sm text-ink-200">{data.description}</pre>
           </Block>
           <Block title="Etiquetas" copy={data.tags.join(", ")}>
             <div className="flex flex-wrap gap-2">
               {data.tags.map((t) => (
-                <span key={t} className="rounded-full bg-violet-600/15 px-3 py-1 text-xs text-violet-300">
+                <span key={t} className="rounded-full bg-brand-600/15 px-3 py-1 text-xs text-brand-300">
                   {t}
                 </span>
               ))}
@@ -399,7 +400,7 @@ function DescriptionTab() {
             <p className="text-sm text-sky-300">{data.hashtags.join(" ")}</p>
           </Block>
           <Block title="Comentario fijado" copy={data.pinnedComment}>
-            <p className="text-sm text-slate-200">{data.pinnedComment}</p>
+            <p className="text-sm text-ink-200">{data.pinnedComment}</p>
           </Block>
         </div>
       )}
@@ -409,9 +410,9 @@ function DescriptionTab() {
 
 function Block({ title, copy, children }: { title: string; copy: string; children: ReactNode }) {
   return (
-    <div className="rounded-lg bg-slate-950/60 p-4">
+    <div className="rounded-lg bg-ink-950/60 p-4">
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">{title}</h3>
+        <h3 className="text-sm font-semibold text-ink-300">{title}</h3>
         <CopyButton text={copy} />
       </div>
       {children}

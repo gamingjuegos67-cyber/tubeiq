@@ -9,9 +9,9 @@ export default function Sparkline({
   values,
   width = 90,
   height = 28,
-  color = "#a78bfa",
+  color = "var(--color-brand-400)",
 }: Props) {
-  if (values.length < 2) return <span className="text-xs text-slate-600">—</span>;
+  if (values.length < 2) return <span className="text-xs text-ink-600">—</span>;
   const max = Math.max(...values, 1);
   const min = Math.min(...values);
   const range = max - min || 1;

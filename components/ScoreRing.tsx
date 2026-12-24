@@ -23,7 +23,7 @@ export default function ScoreRing({ score, size = 140, label }: Props) {
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#1e293b"
+          stroke="var(--color-ink-800)"
           strokeWidth={stroke}
         />
         <circle
@@ -42,14 +42,14 @@ export default function ScoreRing({ score, size = 140, label }: Props) {
           y="50%"
           textAnchor="middle"
           dominantBaseline="central"
-          fill="#f1f5f9"
+          fill="var(--color-ink-100)"
           fontSize={size / 4}
-          fontWeight="bold"
+          fontWeight="600"
         >
           {score}
         </text>
       </svg>
-      {label && <span className="text-xs text-slate-400">{label}</span>}
+      {label && <span className="text-xs text-ink-400">{label}</span>}
     </div>
   );
 }

@@ -4,20 +4,20 @@ interface Props {
   color?: string;
 }
 
-export default function BarChart({ data, height = 160, color = "#8b5cf6" }: Props) {
+export default function BarChart({ data, height = 160, color = "var(--color-brand-500)" }: Props) {
   const max = Math.max(...data.map((d) => d.value), 1);
   return (
     <div className="flex items-end gap-1" style={{ height }} role="img" aria-label="Gráfica de barras">
       {data.map((d) => (
         <div
           key={d.date}
-          className="group relative flex-1 rounded-t transition-opacity hover:opacity-80"
+          className="group relative flex-1 rounded-t opacity-75 transition-opacity hover:opacity-100"
           style={{
             height: `${Math.max(2, (d.value / max) * 100)}%`,
             backgroundColor: color,
           }}
         >
-          <span className="pointer-events-none absolute -top-9 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded bg-slate-800 px-2 py-1 text-xs text-slate-200 group-hover:block">
+          <span className="pointer-events-none absolute -top-9 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded bg-ink-800 px-2 py-1 text-xs text-ink-200 group-hover:block">
             {d.date.slice(5)}: {d.value.toLocaleString("es-ES")}
           </span>
         </div>

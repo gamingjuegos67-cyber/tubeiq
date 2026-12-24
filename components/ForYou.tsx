@@ -47,14 +47,14 @@ export default function ForYou() {
     <div className="space-y-6">
       {data && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-slate-500">Temas de tu canal:</span>
+          <span className="text-xs text-ink-500">Temas de tu canal:</span>
           {data.seeds.map((s) => (
             <button
               key={s}
               onClick={() => pickSeed(s)}
               disabled={loading}
               className={`rounded-full px-3 py-1 text-sm ${
-                s === data.seed ? "bg-violet-600 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                s === data.seed ? "bg-brand-600 text-white" : "bg-ink-800 text-ink-300 hover:bg-ink-700"
               }`}
             >
               {s}
@@ -63,7 +63,7 @@ export default function ForYou() {
         </div>
       )}
 
-      {loading && <p className="text-sm text-slate-400">Preparando ideas a partir de tu canal…</p>}
+      {loading && <p className="text-sm text-ink-400">Preparando ideas a partir de tu canal…</p>}
       {error && <p className="text-sm text-rose-400">{error}</p>}
 
       {data && !loading && (
@@ -75,19 +75,19 @@ export default function ForYou() {
             {data.keywords.length === 0 ? (
               <Empty />
             ) : (
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {data.keywords.map((k) => (
-                  <div key={k.keyword} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-slate-950 px-3 py-2">
+                  <div key={k.keyword} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-ink-950 px-3 py-2">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm text-slate-200">{k.keyword}</p>
-                      <div className="mt-1 h-1.5 rounded bg-slate-800">
-                        <div className="h-1.5 rounded bg-violet-500" style={{ width: `${k.popularity}%` }} />
+                      <p className="truncate text-sm text-ink-200">{k.keyword}</p>
+                      <div className="mt-1 h-1.5 rounded bg-ink-800">
+                        <div className="h-1.5 rounded bg-brand-500" style={{ width: `${k.popularity}%` }} />
                       </div>
                     </div>
-                    <span className="w-8 text-right text-xs text-slate-400">{k.popularity}</span>
+                    <span className="w-8 text-right text-xs text-ink-400">{k.popularity}</span>
                     <Link
                       href={`/pack?${new URLSearchParams({ idea: k.keyword, keyword: k.keyword })}`}
-                      className="shrink-0 rounded px-2 py-1 text-xs text-violet-300 hover:bg-violet-500/10"
+                      className="shrink-0 rounded px-2 py-1 text-xs text-brand-300 hover:bg-brand-500/10"
                     >
                       Pack →
                     </Link>
@@ -120,11 +120,11 @@ export default function ForYou() {
 
           {data.withAnalytics && (
             <Section title="Tus principales términos de búsqueda" hint="Búsquedas de YouTube que te trajeron vistas en los últimos 90 días.">
-              <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
                 {data.searchTerms.map((t) => (
-                  <div key={t.term} className="flex justify-between border-b border-slate-800/60 py-1.5 text-sm">
-                    <span className="truncate text-slate-200">{t.term}</span>
-                    <span className="shrink-0 text-slate-400">{formatNumber(t.views)} vistas</span>
+                  <div key={t.term} className="flex justify-between border-b border-ink-800/60 py-1.5 text-sm">
+                    <span className="truncate text-ink-200">{t.term}</span>
+                    <span className="shrink-0 text-ink-400">{formatNumber(t.views)} vistas</span>
                   </div>
                 ))}
               </div>
@@ -151,7 +151,7 @@ export default function ForYou() {
 function VideoGrid({ videos, onOpen }: { videos: NicheVideo[]; onOpen: (v: NicheVideo) => void }) {
   if (videos.length === 0) return <Empty />;
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {videos.map((v) => (
         <button key={v.id} onClick={() => onOpen(v)} className="group text-left">
           <div className="relative">
@@ -163,8 +163,8 @@ function VideoGrid({ videos, onOpen }: { videos: NicheVideo[]; onOpen: (v: Niche
               </span>
             )}
           </div>
-          <p className="mt-2 line-clamp-2 text-sm text-slate-200 group-hover:text-white">{v.title}</p>
-          <p className="text-xs text-slate-500">
+          <p className="mt-2 line-clamp-2 text-sm text-ink-200 group-hover:text-white">{v.title}</p>
+          <p className="text-xs text-ink-500">
             {v.channelTitle} · {formatNumber(v.views)} vistas
           </p>
         </button>
@@ -185,17 +185,17 @@ function ChannelRow({ c }: { c: RisingChannel }) {
     setState(res?.ok ? "done" : "error");
   }
   return (
-    <div className="flex items-center gap-4 rounded-lg bg-slate-950 px-4 py-3">
+    <div className="flex items-center gap-4 rounded-lg bg-ink-950 px-4 py-3">
       <div className="min-w-0 flex-1">
         <p className="font-medium text-white">{c.channelTitle}</p>
-        <p className="truncate text-xs text-slate-500">
+        <p className="truncate text-xs text-ink-500">
           {formatNumber(c.subs)} subs · media {formatNumber(c.avgViews)} vistas · mejor: «{c.best.title}» {formatX(c.best.outlier)}
         </p>
       </div>
       <button
         onClick={follow}
         disabled={state === "busy" || state === "done"}
-        className="shrink-0 rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-200 hover:border-violet-500 disabled:opacity-60"
+        className="shrink-0 rounded-lg border border-ink-700 px-3 py-1.5 text-sm text-ink-200 hover:border-brand-500 disabled:opacity-60"
       >
         {state === "done" ? "✓ Siguiendo" : state === "busy" ? "…" : state === "error" ? "Reintentar" : "Seguir"}
       </button>
@@ -205,14 +205,14 @@ function ChannelRow({ c }: { c: RisingChannel }) {
 
 function Section({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+    <section className="card p-6">
       <h2 className="text-lg font-semibold text-white">{title}</h2>
-      <p className="mb-4 text-xs text-slate-500">{hint}</p>
+      <p className="mb-4 text-xs text-ink-500">{hint}</p>
       {children}
     </section>
   );
 }
 
 function Empty() {
-  return <p className="text-sm text-slate-500">Nada por aquí para este tema. Prueba con otro de arriba.</p>;
+  return <p className="text-sm text-ink-500">Nada por aquí para este tema. Prueba con otro de arriba.</p>;
 }

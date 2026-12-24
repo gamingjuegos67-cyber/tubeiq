@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { whenLabel } from "@/components/PlanButtons";
@@ -20,10 +21,10 @@ interface Published {
 }
 
 const STATUS: Record<PlanStatus, { label: string; cls: string }> = {
-  idea: { label: "Idea", cls: "text-slate-400" },
+  idea: { label: "Idea", cls: "text-ink-400" },
   guion: { label: "Guion", cls: "text-sky-300" },
   grabado: { label: "Grabado", cls: "text-amber-300" },
-  programado: { label: "Programado", cls: "text-violet-300" },
+  programado: { label: "Programado", cls: "text-brand-300" },
 };
 const DAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
 const DAY_NAMES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
@@ -121,52 +122,52 @@ export default function CalendarPage() {
       <header className="flex flex-wrap items-center gap-3">
         {view === "calendar" && (
           <>
-            <button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="rounded px-2 py-1 text-slate-300 hover:bg-slate-800" aria-label="Mes anterior">
+            <button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="rounded px-2 py-1 text-ink-300 hover:bg-ink-800" aria-label="Mes anterior">
               ‹
             </button>
-            <button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="rounded px-2 py-1 text-slate-300 hover:bg-slate-800" aria-label="Mes siguiente">
+            <button onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="rounded px-2 py-1 text-ink-300 hover:bg-ink-800" aria-label="Mes siguiente">
               ›
             </button>
-            <h1 className="text-xl font-bold text-white">
+            <h1 className="text-2xl font-semibold tracking-tight text-white">
               {month.toLocaleDateString("es-ES", { month: "long", year: "numeric" }).replace(/^./, (c) => c.toUpperCase())}
             </h1>
-            <button onClick={() => setMonth(new Date(today.getFullYear(), today.getMonth(), 1))} className="rounded px-3 py-1 text-sm text-slate-300 hover:bg-slate-800">
+            <button onClick={() => setMonth(new Date(today.getFullYear(), today.getMonth(), 1))} className="rounded px-3 py-1 text-sm text-ink-300 hover:bg-ink-800">
               Hoy
             </button>
           </>
         )}
-        {view === "board" && <h1 className="text-xl font-bold text-white">Tablero de producción</h1>}
+        {view === "board" && <h1 className="text-2xl font-semibold tracking-tight text-white">Tablero de producción</h1>}
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm text-slate-200">
+          <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className="rounded-lg border border-ink-700 bg-ink-900 px-2 py-1.5 text-sm text-ink-200">
             <option value="todo">Todo</option>
             <option value="largo">Vídeos largos</option>
             <option value="short">Shorts</option>
           </select>
           {(["calendar", "board"] as const).map((v) => (
-            <button key={v} onClick={() => setView(v)} className={`rounded-lg px-3 py-1.5 text-sm ${view === v ? "bg-slate-700 text-white" : "text-slate-400 hover:text-slate-200"}`}>
-              {v === "calendar" ? "📅 Calendario" : "▦ Tablero"}
+            <button key={v} onClick={() => setView(v)} className={`rounded-lg px-3 py-1.5 text-sm ${view === v ? "bg-ink-700 text-white" : "text-ink-400 hover:text-ink-200"}`}>
+              {v === "calendar" ? <><Icon name="calendar" /> Calendario</> : <><Icon name="board" /> Tablero</>}
             </button>
           ))}
-          <button onClick={() => setEditing("new")} className="rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-500">
+          <button onClick={() => setEditing("new")} className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-500">
             + Nuevo vídeo
           </button>
         </div>
       </header>
 
       {slots && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-ink-500">
           Tu mejor horario: vídeos largos los {slots.largo.days.map((d) => DAY_NAMES[d]).join(", ")} a las {slots.largo.hour}:00 · Shorts los{" "}
           {slots.short.days.map((d) => DAY_NAMES[d]).join(", ")} a las {slots.short.hour}:00 (según {slots.largo.basis}). «Programar» usa el
           próximo hueco libre en esos días. Arrastra una tarjeta para moverla.
         </p>
       )}
 
-      <div className="grid gap-5 2xl:grid-cols-[1fr_280px]">
+      <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[1fr_280px]">
         {view === "calendar" ? (
-          <div className="overflow-x-auto rounded-xl border border-slate-800">
+          <div className="overflow-x-auto rounded-xl border border-ink-800">
             <div className="grid min-w-[900px] grid-cols-7">
               {DAYS.map((d) => (
-                <div key={d} className="border-b border-slate-800 bg-slate-900/80 py-2 text-center text-xs text-slate-400">
+                <div key={d} className="border-b border-ink-800 bg-ink-900/80 py-2 text-center text-xs text-ink-400">
                   {d}
                 </div>
               ))}
@@ -183,9 +184,9 @@ export default function CalendarPage() {
                       const id = e.dataTransfer.getData("text/plain");
                       if (id) moveToDay(id, day);
                     }}
-                    className={`min-h-[130px] border-b border-r border-slate-800 p-1.5 ${inMonth ? "bg-slate-950" : "bg-slate-950/40"}`}
+                    className={`min-h-[130px] border-b border-r border-ink-800 p-1.5 ${inMonth ? "bg-ink-950" : "bg-ink-950/40"}`}
                   >
-                    <p className={`mb-1 text-xs ${sameDay(day, today) ? "inline-block rounded-full bg-violet-600 px-1.5 text-white" : inMonth ? "text-slate-400" : "text-slate-600"}`}>
+                    <p className={`mb-1 text-xs ${sameDay(day, today) ? "inline-block rounded-full bg-brand-600 px-1.5 text-white" : inMonth ? "text-ink-400" : "text-ink-600"}`}>
                       {day.getDate() === 1 ? day.toLocaleDateString("es-ES", { day: "numeric", month: "short" }) : day.getDate()}
                     </p>
                     <div className="space-y-1">
@@ -195,7 +196,7 @@ export default function CalendarPage() {
                       {pubs.slice(0, Math.max(0, 3 - plans.length)).map((p) => (
                         <PubCard key={p.id} p={p} />
                       ))}
-                      {all > 3 && <p className="px-1 text-[11px] text-slate-500">+{all - Math.max(3, plans.length)} más</p>}
+                      {all > 3 && <p className="px-1 text-[11px] text-ink-500">+{all - Math.max(3, plans.length)} más</p>}
                     </div>
                   </div>
                 );
@@ -203,7 +204,7 @@ export default function CalendarPage() {
             </div>
           </div>
         ) : (
-          <div className="grid gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
             {(Object.keys(STATUS) as PlanStatus[]).map((st) => (
               <div
                 key={st}
@@ -212,7 +213,7 @@ export default function CalendarPage() {
                   const id = e.dataTransfer.getData("text/plain");
                   if (id) setStatus(id, st);
                 }}
-                className="min-h-[300px] rounded-xl border border-slate-800 bg-slate-900/50 p-3"
+                className="min-h-[300px] card p-3"
               >
                 <h2 className={`mb-2 text-sm font-semibold ${STATUS[st].cls}`}>
                   {STATUS[st].label} · {items.filter((i) => i.status === st && show(i.format)).length}
@@ -230,22 +231,22 @@ export default function CalendarPage() {
           </div>
         )}
 
-        <aside className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-          <h2 className="text-sm font-semibold text-white">💡 Ideas guardadas ({saved.length})</h2>
-          <p className="mb-3 text-xs text-slate-500">Arrástralas a un día o pulsa «Programar».</p>
+        <aside className="card p-4">
+          <h2 className="text-sm font-semibold text-white"><Icon name="bulb" /> Ideas guardadas ({saved.length})</h2>
+          <p className="mb-3 text-xs text-ink-500">Arrástralas a un día o pulsa «Programar».</p>
           {saved.length === 0 && (
-            <p className="text-xs text-slate-500">
-              Guarda ideas desde <Link href="/research" className="text-violet-300 underline">Investigar</Link> o{" "}
-              <Link href="/pack" className="text-violet-300 underline">Crear vídeo</Link>.
+            <p className="text-xs text-ink-500">
+              Guarda ideas desde <Link href="/research" className="text-brand-300 underline">Investigar</Link> o{" "}
+              <Link href="/pack" className="text-brand-300 underline">Crear vídeo</Link>.
             </p>
           )}
           <div className="space-y-2">
             {saved.map((i) => (
-              <div key={i.id} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", i.id)} className="cursor-grab rounded-lg border border-slate-800 bg-slate-950 p-2">
-                <button onClick={() => setEditing(i)} className="text-left text-sm text-slate-200 hover:text-white">
+              <div key={i.id} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", i.id)} className="cursor-grab rounded-lg border border-ink-800 bg-ink-950 p-2">
+                <button onClick={() => setEditing(i)} className="text-left text-sm text-ink-200 hover:text-white">
                   {i.title}
                 </button>
-                <p className="text-[11px] text-slate-500">{i.format === "short" ? "Short" : "Vídeo largo"}{i.source ? ` · ${i.source.label}` : ""}</p>
+                <p className="text-[11px] text-ink-500">{i.format === "short" ? "Short" : "Vídeo largo"}{i.source ? ` · ${i.source.label}` : ""}</p>
                 <button
                   onClick={async () => {
                     await api("POST", { action: "schedule", id: i.id });
@@ -253,7 +254,7 @@ export default function CalendarPage() {
                   }}
                   className="mt-1 text-xs text-emerald-300 hover:text-emerald-200"
                 >
-                  📅 Programar en mi mejor horario
+                  <Icon name="calendar" /> Programar en mi mejor horario
                 </button>
               </div>
             ))}
@@ -281,28 +282,28 @@ function PlanCard({ item: i, onClick, big }: { item: PlanItem; onClick: () => vo
       draggable
       onDragStart={(e) => e.dataTransfer.setData("text/plain", i.id)}
       onClick={onClick}
-      className="cursor-pointer rounded-md border border-violet-500/40 bg-violet-500/10 p-1.5 hover:border-violet-400"
+      className="cursor-pointer rounded-md border border-brand-500/40 bg-brand-500/10 p-1.5 hover:border-brand-400"
     >
       <p className={`text-[11px] ${STATUS[i.status].cls}`}>
         • {STATUS[i.status].label}
         {i.format === "short" && " · Short"}
       </p>
-      <p className={`${big ? "text-sm" : "line-clamp-2 text-xs"} text-slate-100`}>{i.title}</p>
-      {i.date && <p className="text-[11px] text-slate-500">{big ? whenLabel(i.date) : hhmm(i.date)}</p>}
+      <p className={`${big ? "text-sm" : "line-clamp-2 text-xs"} text-ink-100`}>{i.title}</p>
+      {i.date && <p className="text-[11px] text-ink-500">{big ? whenLabel(i.date) : hhmm(i.date)}</p>}
     </div>
   );
 }
 
 function PubCard({ p }: { p: Published }) {
   return (
-    <a href={`/video/${p.id}`} className="block rounded-md bg-slate-900 p-1.5 hover:bg-slate-800">
+    <a href={`/video/${p.id}`} className="block rounded-md bg-ink-900 p-1.5 hover:bg-ink-800">
       <div className="flex items-start gap-1.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={p.thumbnail} alt="" className={`${p.kind === "short" ? "h-8 w-5" : "h-6 w-10"} shrink-0 rounded object-cover`} />
         <span className="text-[11px] text-emerald-400">• Publicado</span>
       </div>
-      <p className="mt-0.5 line-clamp-1 text-xs text-slate-300">{p.title}</p>
-      <p className="text-[11px] text-slate-500">
+      <p className="mt-0.5 line-clamp-1 text-xs text-ink-300">{p.title}</p>
+      <p className="text-[11px] text-ink-500">
         {hhmm(p.publishedAt)} · {formatNumber(p.views)}
         {p.outlier != null && ` · ${formatX(p.outlier)}`}
       </p>
@@ -335,17 +336,17 @@ function EditPanel({ item, onClose, onSaved }: { item: PlanItem | null; onClose:
     }
   }
 
-  const input = "w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white";
+  const input = "w-full rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-white";
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 sm:p-10" onClick={onClose}>
-      <div className="w-full max-w-xl space-y-3 rounded-xl border border-slate-700 bg-slate-900 p-6" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-xl space-y-3 rounded-xl border border-ink-700 bg-ink-900 p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-between">
           <h2 className="text-lg font-semibold text-white">{item ? "Editar vídeo" : "Nuevo vídeo"}</h2>
-          <button onClick={onClose} className="text-xl text-slate-400 hover:text-white" aria-label="Cerrar">×</button>
+          <button onClick={onClose} className="text-xl text-ink-400 hover:text-white" aria-label="Cerrar">×</button>
         </div>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Título" className={input} />
         <textarea value={idea} onChange={(e) => setIdea(e.target.value)} rows={3} placeholder="Idea / de qué trata" className={input} />
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <select value={format} onChange={(e) => setFormat(e.target.value as "largo" | "short")} className={input}>
             <option value="largo">Vídeo largo</option>
             <option value="short">Short</option>
@@ -359,26 +360,26 @@ function EditPanel({ item, onClose, onSaved }: { item: PlanItem | null; onClose:
         </div>
         <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} placeholder="Notas, guion o pack (opcional)" className={input} />
         {item?.source && (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-500">
             {item.source.url ? <a href={item.source.url} target="_blank" rel="noreferrer" className="underline">{item.source.label}</a> : item.source.label}
           </p>
         )}
         {error && <p className="text-sm text-rose-400">{error}</p>}
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => save(false)} disabled={!title.trim()} className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-500 disabled:opacity-50">
+          <button onClick={() => save(false)} disabled={!title.trim()} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50">
             Guardar
           </button>
           {!date && (
             <button onClick={() => save(true)} disabled={!title.trim()} className="rounded-lg border border-emerald-600 px-4 py-2 text-sm text-emerald-300 hover:bg-emerald-500/10 disabled:opacity-50">
-              📅 Programar en mi mejor horario
+              <Icon name="calendar" /> Programar en mi mejor horario
             </button>
           )}
           {title.trim() && (
             <Link
               href={`/pack?${new URLSearchParams({ idea: idea.trim() || title, format })}`}
-              className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"
+              className="rounded-lg border border-ink-700 px-4 py-2 text-sm text-ink-200 hover:bg-ink-800"
             >
-              🎬 Crear pack
+              <Icon name="video" /> Crear pack
             </Link>
           )}
           {item && (
@@ -393,7 +394,7 @@ function EditPanel({ item, onClose, onSaved }: { item: PlanItem | null; onClose:
             </button>
           )}
         </div>
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-ink-600">
           TubeIQ planifica; para publicar a esa hora sube el vídeo en YouTube Studio y elige «Programar» con la misma fecha.
         </p>
       </div>

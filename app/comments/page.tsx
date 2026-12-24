@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useEffect, useMemo, useState } from "react";
 import { formatDate } from "@/lib/format";
 import type { Draft, PendingComment, RelatedVideo } from "@/lib/comments";
@@ -137,10 +138,10 @@ export default function CommentsPage() {
   const undrafted = visible.filter((r) => !r.draft).slice(0, BATCH);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="mx-auto max-w-5xl space-y-5">
       <header>
-        <h1 className="text-2xl font-bold text-white">Comentarios</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-3xl font-semibold tracking-tight text-white">Comentarios</h1>
+        <p className="mt-1 text-sm text-ink-400">
           Los comentarios de tus vídeos que aún no has respondido. La IA sugiere la respuesta y, si la
           solución está en otro vídeo tuyo, añade el enlace. Revisa, edita y envía: nada se publica
           sin que pulses «Enviar».
@@ -162,11 +163,11 @@ export default function CommentsPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         {(["preguntas", "todos"] as const).map((f) => (
-          <button key={f} onClick={() => setFilter(f)} className={`rounded-lg px-3 py-1.5 text-sm ${filter === f ? "bg-violet-600 text-white" : "bg-slate-900 text-slate-400 hover:text-slate-200"}`}>
+          <button key={f} onClick={() => setFilter(f)} className={`rounded-lg px-3 py-1.5 text-sm ${filter === f ? "bg-brand-600 text-white" : "bg-ink-900 text-ink-400 hover:text-ink-200"}`}>
             {f === "preguntas" ? `Preguntas (${(rows ?? []).filter((r) => r.question && r.status !== "sent").length})` : `Todos (${(rows ?? []).filter((r) => r.status !== "sent").length})`}
           </button>
         ))}
-        <select value={video} onChange={(e) => setVideo(e.target.value)} className="max-w-xs rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm text-slate-200">
+        <select value={video} onChange={(e) => setVideo(e.target.value)} className="max-w-xs rounded-lg border border-ink-700 bg-ink-900 px-2 py-1.5 text-sm text-ink-200">
           <option value="">Todos los vídeos</option>
           {videos.map(([id, v]) => (
             <option key={id} value={id}>
@@ -179,9 +180,9 @@ export default function CommentsPage() {
           <button
             onClick={() => draft(undrafted)}
             disabled={drafting || undrafted.length === 0}
-            className="rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-500 disabled:opacity-50"
+            className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50"
           >
-            {drafting ? "Escribiendo…" : `✨ Sugerir respuestas (${undrafted.length})`}
+            {drafting ? "Escribiendo…" : <><Icon name="spark" /> Sugerir respuestas ({undrafted.length})</>}
           </button>
           <button
             onClick={sendSelected}
@@ -194,12 +195,12 @@ export default function CommentsPage() {
       </div>
 
       {error && <p className="text-sm text-rose-400">{error}</p>}
-      {!rows && !error && <p className="text-sm text-slate-400">Leyendo tus comentarios…</p>}
-      {rows && visible.length === 0 && <p className="text-sm text-slate-500">No hay comentarios pendientes con este filtro. 🎉</p>}
+      {!rows && !error && <p className="text-sm text-ink-400">Leyendo tus comentarios…</p>}
+      {rows && visible.length === 0 && <p className="text-sm text-ink-500">No hay comentarios pendientes con este filtro.</p>}
 
       <div className="space-y-3">
         {visible.map((r) => (
-          <div key={r.id} className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+          <div key={r.id} className="card p-4">
             <div className="flex items-start gap-3">
               <input
                 type="checkbox"
@@ -210,14 +211,14 @@ export default function CommentsPage() {
                 aria-label="Seleccionar para enviar"
               />
               <div className="min-w-0 flex-1">
-                <p className="text-xs text-slate-500">
-                  <b className="text-slate-300">{r.author}</b> · {formatDate(r.publishedAt)}
+                <p className="text-xs text-ink-500">
+                  <b className="text-ink-300">{r.author}</b> · {formatDate(r.publishedAt)}
                   {r.likes > 0 && ` · 👍 ${r.likes}`} · en{" "}
-                  <a href={`https://www.youtube.com/watch?v=${r.videoId}&lc=${r.id}`} target="_blank" rel="noreferrer" className="text-slate-400 underline">
+                  <a href={`https://www.youtube.com/watch?v=${r.videoId}&lc=${r.id}`} target="_blank" rel="noreferrer" className="text-ink-400 underline">
                     {(r.videoTitle || "tu vídeo").slice(0, 70)}
                   </a>
                 </p>
-                <p className="mt-1 whitespace-pre-line text-sm text-slate-100">{r.text}</p>
+                <p className="mt-1 whitespace-pre-line wrap-anywhere text-sm text-ink-100">{r.text}</p>
 
                 {r.draft?.action === "ignorar" && (
                   <p className="mt-2 text-xs text-amber-300">La IA sugiere no responder: {r.draft.reason}</p>
@@ -232,50 +233,50 @@ export default function CommentsPage() {
                             key={i}
                             onClick={() => patch(r.id, { choice: i, reply: o.reply, link: o.link, selected: Boolean(o.reply) })}
                             className={`rounded-lg border px-2.5 py-1 text-xs ${
-                              r.choice === i ? "border-violet-500 bg-violet-500/15 text-violet-200" : "border-slate-700 text-slate-400 hover:text-slate-200"
+                              r.choice === i ? "border-brand-500 bg-brand-500/15 text-brand-200" : "border-ink-700 text-ink-400 hover:text-ink-200"
                             }`}
                           >
-                            {o.link ? "🔗 Con enlace a tu vídeo" : "💬 Sin enlace"}
+                            {o.link ? <><Icon name="link" /> Con enlace a tu vídeo</> : <><Icon name="chat" /> Sin enlace</>}
                             {r.draft?.best === i && <span className="ml-1 text-amber-300">★ mejor</span>}
                           </button>
                         ))}
                       </div>
                     )}
                     {r.draft && r.draft.options.length === 1 && r.draft.action === "responder" && (
-                      <p className="text-xs text-slate-500">Ningún vídeo tuyo trata este tema, así que va sin enlace.</p>
+                      <p className="text-xs text-ink-500">Ningún vídeo tuyo trata este tema, así que va sin enlace.</p>
                     )}
                     <textarea
                       value={r.reply}
                       onChange={(e) => patch(r.id, { reply: e.target.value, selected: Boolean(e.target.value.trim()) && r.selected })}
                       rows={3}
                       placeholder="Escribe tu respuesta"
-                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                      className="w-full rounded-lg border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-white"
                     />
                     {r.link && (
                       <p className="flex items-center gap-2 text-xs text-sky-300">
-                        👉 Enlace a tu vídeo: «{r.link.title}»
-                        <button onClick={() => patch(r.id, { link: null })} className="text-slate-500 hover:text-rose-400">quitar</button>
+                        <Icon name="link" /> Enlace a tu vídeo: «{r.link.title}»
+                        <button onClick={() => patch(r.id, { link: null })} className="text-ink-500 hover:text-rose-400">quitar</button>
                       </p>
                     )}
                   </div>
                 )}
-                {r.status === "drafting" && <p className="mt-2 text-xs text-slate-400">Escribiendo respuesta…</p>}
+                {r.status === "drafting" && <p className="mt-2 text-xs text-ink-400">Escribiendo respuesta…</p>}
                 {r.error && <p className="mt-2 text-xs text-rose-400">{r.error}</p>}
 
                 <div className="mt-3 flex flex-wrap gap-2">
                   {!r.draft && r.status !== "drafting" && (
-                    <button onClick={() => draft([r])} disabled={drafting} className="rounded px-2.5 py-1 text-xs text-violet-300 hover:bg-violet-500/10 disabled:opacity-50">
-                      ✨ Sugerir respuesta
+                    <button onClick={() => draft([r])} disabled={drafting} className="rounded px-2.5 py-1 text-xs text-brand-300 hover:bg-brand-500/10 disabled:opacity-50">
+                      <Icon name="spark" /> Sugerir respuesta
                     </button>
                   )}
                   {r.draft && (
-                    <button onClick={() => draft([r])} disabled={drafting} className="rounded px-2.5 py-1 text-xs text-slate-400 hover:bg-slate-800 disabled:opacity-50">
+                    <button onClick={() => draft([r])} disabled={drafting} className="rounded px-2.5 py-1 text-xs text-ink-400 hover:bg-ink-800 disabled:opacity-50">
                       ↻ Otra respuesta
                     </button>
                   )}
                   {!r.draft && !r.reply && (
-                    <button onClick={() => patch(r.id, { reply: " " })} className="rounded px-2.5 py-1 text-xs text-slate-400 hover:bg-slate-800">
-                      ✍️ Escribir yo
+                    <button onClick={() => patch(r.id, { reply: " " })} className="rounded px-2.5 py-1 text-xs text-ink-400 hover:bg-ink-800">
+                      <Icon name="pencil" /> Escribir yo
                     </button>
                   )}
                   <button
@@ -285,7 +286,7 @@ export default function CommentsPage() {
                   >
                     {r.status === "sending" ? "Enviando…" : "Enviar"}
                   </button>
-                  <button onClick={() => ignore(r)} className="ml-auto rounded px-2.5 py-1 text-xs text-slate-500 hover:bg-slate-800 hover:text-slate-300">
+                  <button onClick={() => ignore(r)} className="ml-auto rounded px-2.5 py-1 text-xs text-ink-500 hover:bg-ink-800 hover:text-ink-300">
                     Ignorar
                   </button>
                 </div>

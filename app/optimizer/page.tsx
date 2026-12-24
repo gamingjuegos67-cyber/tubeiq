@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/Icon";
 import { useEffect, useMemo, useState } from "react";
 import OptimizerSuggestions from "@/components/OptimizerSuggestions";
 import ScoreRing from "@/components/ScoreRing";
@@ -171,8 +172,8 @@ export default function OptimizerPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <header>
-        <h1 className="text-2xl font-bold text-white">Optimizador de vídeos</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-3xl font-semibold tracking-tight text-white">Optimizador de vídeos</h1>
+        <p className="mt-1 text-sm text-ink-400">
           Carga uno de tus vídeos publicados o pega el título, la descripción y las etiquetas.
           La puntuación se recalcula mientras escribes.
         </p>
@@ -182,12 +183,12 @@ export default function OptimizerPage() {
       {loadError && <p className="text-sm text-rose-400">{loadError}</p>}
 
       {loaded && (
-        <div className="flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+        <div className="flex items-center gap-4 card p-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={loaded.thumbnail} alt="" className="h-14 w-24 rounded object-cover" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm text-slate-200">{loaded.title}</p>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="truncate text-sm text-ink-200">{loaded.title}</p>
+            <p className="mt-0.5 text-xs text-ink-500">
               {formatNumber(loaded.views)} vistas
               {loaded.outlier != null && <> · {formatX(loaded.outlier)} tus vistas habituales</>}
             </p>
@@ -196,26 +197,26 @@ export default function OptimizerPage() {
             href={`https://studio.youtube.com/video/${loaded.id}/edit`}
             target="_blank"
             rel="noreferrer"
-            className="shrink-0 rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+            className="shrink-0 rounded-lg border border-ink-700 px-3 py-1.5 text-xs text-ink-300 hover:bg-ink-800"
           >
             Editar en YouTube Studio ↗
           </a>
         </div>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
         <section className="space-y-5">
           <Field label="Palabra clave objetivo">
             <input
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="Ej.: editar vídeos en el móvil"
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-600 focus:border-violet-500 focus:outline-none"
+              className="w-full rounded-lg border border-ink-700 bg-ink-900 px-4 py-2.5 text-sm text-ink-200 placeholder:text-ink-600 focus:border-brand-500 focus:outline-none"
             />
           </Field>
           {terms && terms.length > 0 && (
             <div>
-              <p className="mb-1.5 text-xs text-slate-500">
+              <p className="mb-1.5 text-xs text-ink-500">
                 Búsquedas reales que llevaron a este vídeo (último año). Pulsa una para usarla:
               </p>
               <div className="flex flex-wrap gap-2">
@@ -225,8 +226,8 @@ export default function OptimizerPage() {
                     onClick={() => setKeyword(t.term)}
                     className={`rounded-full px-2.5 py-1 text-xs ${
                       keyword === t.term
-                        ? "bg-violet-600 text-white"
-                        : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                        ? "bg-brand-600 text-white"
+                        : "bg-ink-800 text-ink-300 hover:bg-ink-700"
                     }`}
                   >
                     {t.term} · {formatNumber(t.views)}
@@ -236,7 +237,7 @@ export default function OptimizerPage() {
             </div>
           )}
           {terms && terms.length === 0 && loaded && (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-ink-500">
               Este vídeo no ha recibido vistas desde el buscador de YouTube en el último año.
             </p>
           )}
@@ -246,7 +247,7 @@ export default function OptimizerPage() {
               onChange={(e) => setTitle(e.target.value)}
               maxLength={100}
               placeholder="Título del vídeo"
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-600 focus:border-violet-500 focus:outline-none"
+              className="w-full rounded-lg border border-ink-700 bg-ink-900 px-4 py-2.5 text-sm text-ink-200 placeholder:text-ink-600 focus:border-brand-500 focus:outline-none"
             />
           </Field>
           <Field label={`Descripción (${description.length} caracteres)`}>
@@ -255,7 +256,7 @@ export default function OptimizerPage() {
               onChange={(e) => setDescription(e.target.value)}
               rows={7}
               placeholder="Descripción del vídeo…"
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-600 focus:border-violet-500 focus:outline-none"
+              className="w-full rounded-lg border border-ink-700 bg-ink-900 px-4 py-2.5 text-sm text-ink-200 placeholder:text-ink-600 focus:border-brand-500 focus:outline-none"
             />
           </Field>
           <Field label={`Etiquetas separadas por comas (${tags.length})`}>
@@ -264,15 +265,15 @@ export default function OptimizerPage() {
               onChange={(e) => setTagsText(e.target.value)}
               rows={3}
               placeholder="edición de vídeo, tutorial, capcut, cómo editar vídeos gratis…"
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-600 focus:border-violet-500 focus:outline-none"
+              className="w-full rounded-lg border border-ink-700 bg-ink-900 px-4 py-2.5 text-sm text-ink-200 placeholder:text-ink-600 focus:border-brand-500 focus:outline-none"
             />
           </Field>
 
           {loaded && (dirty || undo || applyMsg) && (
-            <div className="sticky bottom-4 z-10 space-y-2 rounded-xl border border-slate-700 bg-slate-900/95 p-4 shadow-xl backdrop-blur">
+            <div className="sticky bottom-4 z-10 space-y-2 rounded-xl border border-ink-700 bg-ink-900/95 p-4 shadow-xl backdrop-blur">
               {dirty && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-slate-300">
+                  <p className="text-sm text-ink-300">
                     Cambios sin aplicar: <b className="text-white">{changedFields.join(", ")}</b>
                   </p>
                   <div className="flex gap-2">
@@ -283,7 +284,7 @@ export default function OptimizerPage() {
                         setTagsText(saved!.tags.join(", "));
                       }}
                       disabled={applying}
-                      className="rounded-lg px-3 py-1.5 text-sm text-slate-400 hover:text-slate-200"
+                      className="rounded-lg px-3 py-1.5 text-sm text-ink-400 hover:text-ink-200"
                     >
                       Descartar
                     </button>
@@ -301,7 +302,7 @@ export default function OptimizerPage() {
                 <p className={`text-sm ${applyMsg.ok ? "text-emerald-400" : "text-rose-400"}`}>
                   {applyMsg.text}{" "}
                   {applyMsg.reconnect && (
-                    <a href={reconnectHref} className="font-medium text-violet-300 underline">
+                    <a href={reconnectHref} className="font-medium text-brand-300 underline">
                       Conectar Google con permiso de edición
                     </a>
                   )}
@@ -309,7 +310,7 @@ export default function OptimizerPage() {
                     <button
                       onClick={() => apply(undo, "Deshacer")}
                       disabled={applying}
-                      className="ml-2 font-medium text-violet-300 underline disabled:opacity-50"
+                      className="ml-2 font-medium text-brand-300 underline disabled:opacity-50"
                     >
                       Deshacer
                     </button>
@@ -341,27 +342,27 @@ export default function OptimizerPage() {
         </section>
 
         <aside className="space-y-6">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 text-center">
+          <div className="card p-6 text-center">
             <ScoreRing score={hasInput ? result.score : 0} label="Puntuación SEO" />
           </div>
           {channelPatterns?.enough && title.trim() && (
             <ChannelFit title={title} patterns={channelPatterns} />
           )}
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">
+          <div className="card p-5">
+            <h2 className="mb-3 text-base font-semibold text-ink-100">
               Comprobaciones
             </h2>
             <ul className="space-y-3">
               {result.checks.map((c) => (
                 <li key={c.id} className="text-sm">
                   <div className="flex items-start gap-2">
-                    <span aria-hidden>{c.passed ? "✅" : "❌"}</span>
+                    <span aria-hidden>{c.passed ? <Icon name="check" className="text-emerald-400" /> : <Icon name="close" className="text-rose-400" />}</span>
                     <div>
-                      <span className={c.passed ? "text-slate-300" : "text-slate-200"}>
+                      <span className={c.passed ? "text-ink-300" : "text-ink-200"}>
                         {c.label}
                       </span>
                       {!c.passed && (
-                        <p className="mt-0.5 text-xs text-slate-500">{c.advice}</p>
+                        <p className="mt-0.5 text-xs text-ink-500">{c.advice}</p>
                       )}
                     </div>
                   </div>
@@ -380,8 +381,8 @@ function ChannelFit({ title, patterns }: { title: string; patterns: PatternsResu
   const relevant = patterns.features.filter((f) => f.lift >= 1.05 || f.lift <= 0.95);
   if (relevant.length === 0) return null;
   return (
-    <div className="rounded-xl border border-violet-500/30 bg-violet-500/5 p-5">
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-violet-300">
+    <div className="rounded-xl border border-brand-500/30 bg-brand-500/5 p-5">
+      <h2 className="mb-3 text-base font-semibold text-ink-100">
         Según tu canal
       </h2>
       <ul className="space-y-2.5">
@@ -391,8 +392,8 @@ function ChannelFit({ title, patterns }: { title: string; patterns: PatternsResu
           const ok = good === has;
           return (
             <li key={f.id} className="flex items-start gap-2 text-sm">
-              <span aria-hidden>{ok ? "✅" : "⚠️"}</span>
-              <span className={ok ? "text-slate-300" : "text-slate-200"}>
+              <span aria-hidden>{ok ? <Icon name="check" className="text-emerald-400" /> : <Icon name="alert" className="text-amber-400" />}</span>
+              <span className={ok ? "text-ink-300" : "text-ink-200"}>
                 {good ? f.label : `Evitar: ${f.label.toLowerCase()}`}
                 <span className={`ml-1 text-xs ${good ? "text-emerald-400" : "text-rose-400"}`}>
                   {formatX(f.lift)}
@@ -402,7 +403,7 @@ function ChannelFit({ title, patterns }: { title: string; patterns: PatternsResu
           );
         })}
       </ul>
-      <p className="mt-3 text-xs text-slate-500">
+      <p className="mt-3 text-xs text-ink-500">
         Multiplicador sobre tus vistas habituales, medido en {patterns.analyzed} vídeos.
       </p>
     </div>
@@ -441,13 +442,13 @@ function VideoPicker({
         disabled={!videos}
         placeholder={
           videos
-            ? `🔎 Busca entre tus ${formatNumber(videos.length)} vídeos para cargarlo…`
+            ? `Busca entre tus ${formatNumber(videos.length)} vídeos para cargarlo…`
             : "Cargando tus vídeos…"
         }
-        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-500 focus:border-violet-500 focus:outline-none disabled:opacity-60"
+        className="w-full rounded-lg border border-ink-700 bg-ink-900 px-4 py-2.5 text-sm text-ink-200 placeholder:text-ink-500 focus:border-brand-500 focus:outline-none disabled:opacity-60"
       />
       {open && matches.length > 0 && (
-        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-slate-700 bg-slate-900 shadow-xl">
+        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-ink-700 bg-ink-900 shadow-xl">
           {matches.map((v) => (
             <li key={v.id}>
               <button
@@ -457,12 +458,12 @@ function VideoPicker({
                   setOpen(false);
                   setQuery("");
                 }}
-                className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-slate-800"
+                className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-ink-800"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={v.thumbnail} alt="" className="h-8 w-14 shrink-0 rounded object-cover" />
-                <span className="min-w-0 flex-1 truncate text-sm text-slate-200">{v.title}</span>
-                <span className="shrink-0 text-xs text-slate-500">
+                <span className="min-w-0 flex-1 truncate text-sm text-ink-200">{v.title}</span>
+                <span className="shrink-0 text-xs text-ink-500">
                   {v.outlier != null ? formatX(v.outlier) : "nuevo"}
                 </span>
               </button>
@@ -477,7 +478,7 @@ function VideoPicker({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-slate-300">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-ink-300">{label}</span>
       {children}
     </label>
   );

@@ -23,7 +23,7 @@ const pct = (n: number) => `${(n * 100).toFixed(1).replace(".", ",")} %`;
 const LEVEL: Record<Finding["level"], string> = {
   alerta: "border-rose-500/40 bg-rose-500/10 text-rose-200",
   bien: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
-  info: "border-slate-700 bg-slate-800/40 text-slate-300",
+  info: "border-ink-700 bg-ink-800/40 text-ink-300",
 };
 const AREA: Record<Finding["area"], string> = {
   empaque: "Miniatura y título",
@@ -34,10 +34,10 @@ const AREA: Record<Finding["area"], string> = {
 
 function Metric({ label, value, base }: { label: string; value: string; base?: string }) {
   return (
-    <div className="rounded-lg bg-slate-900 px-3 py-2">
-      <div className="text-xs text-slate-500">{label}</div>
+    <div className="rounded-lg bg-ink-900 px-3 py-2">
+      <div className="text-xs text-ink-500">{label}</div>
       <div className="text-lg font-semibold text-white">{value}</div>
-      {base && <div className="text-xs text-slate-500">tu normal: {base}</div>}
+      {base && <div className="text-xs text-ink-500">tu normal: {base}</div>}
     </div>
   );
 }
@@ -123,7 +123,7 @@ function ReviewCard({ review, onRerun }: { review: Review; onRerun: (id: string)
   }
 
   return (
-    <article className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+    <article className="rounded-2xl border border-ink-800 bg-ink-900/60 p-5">
       <header className="flex gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {review.thumbnail && <img src={review.thumbnail} alt="" className="h-20 w-36 rounded-lg object-cover" />}
@@ -131,12 +131,12 @@ function ReviewCard({ review, onRerun }: { review: Review; onRerun: (id: string)
           <a href={`https://youtu.be/${review.videoId}`} target="_blank" rel="noreferrer" className="font-semibold text-white hover:underline">
             {review.current.title}
           </a>
-          <div className="mt-1 text-xs text-slate-500">
+          <div className="mt-1 text-xs text-ink-500">
             {review.kind === "short" ? "Short" : "Vídeo largo"} · publicado el {formatDate(review.publishedAt)} · revisado a las{" "}
             {Math.round(m.hoursLive)} h
           </div>
         </div>
-        <button onClick={() => onRerun(review.videoId)} className="self-start text-xs text-violet-300 hover:underline">
+        <button onClick={() => onRerun(review.videoId)} className="self-start text-xs text-brand-300 hover:underline">
           Repetir revisión
         </button>
       </header>
@@ -163,8 +163,8 @@ function ReviewCard({ review, onRerun }: { review: Review; onRerun: (id: string)
       {review.aiError && <p className="mt-4 text-sm text-amber-300">{review.aiError}</p>}
 
       {s && (
-        <div className="mt-5 space-y-4 border-t border-slate-800 pt-4">
-          <p className="text-sm text-slate-200">{s.verdict}</p>
+        <div className="mt-5 space-y-4 border-t border-ink-800 pt-4">
+          <p className="text-sm text-ink-200">{s.verdict}</p>
 
           <section>
             <label className="flex items-center gap-2 text-sm font-medium text-white">
@@ -173,21 +173,21 @@ function ReviewCard({ review, onRerun }: { review: Review; onRerun: (id: string)
             </label>
             <div className="mt-2 space-y-1">
               {s.titles.map((t) => (
-                <button key={t.title} onClick={() => setTitle(t.title)} className={`block w-full rounded-lg px-3 py-2 text-left text-sm ${title === t.title ? "bg-violet-600/30 text-white" : "bg-slate-900 text-slate-300 hover:bg-slate-800"}`}>
+                <button key={t.title} onClick={() => setTitle(t.title)} className={`block w-full rounded-lg px-3 py-2 text-left text-sm ${title === t.title ? "bg-brand-600/30 text-white" : "bg-ink-900 text-ink-300 hover:bg-ink-800"}`}>
                   {t.title}
-                  <span className="block text-xs text-slate-500">{t.why}</span>
+                  <span className="block text-xs text-ink-500">{t.why}</span>
                 </button>
               ))}
             </div>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={100} className="mt-2 w-full rounded-lg bg-slate-950 px-3 py-2 text-sm text-white" />
+            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={100} className="mt-2 w-full rounded-lg bg-ink-950 px-3 py-2 text-sm text-white" />
           </section>
 
-          <section className="rounded-lg bg-slate-900 p-3 text-sm">
+          <section className="rounded-lg bg-ink-900 p-3 text-sm">
             <div className="font-medium text-white">Miniatura propuesta</div>
-            <div className="mt-1 text-slate-300">
+            <div className="mt-1 text-ink-300">
               Texto: <strong>{s.thumbnail.text}</strong>. {s.thumbnail.visual}
             </div>
-            <label className="mt-2 inline-block cursor-pointer text-xs text-violet-300 hover:underline">
+            <label className="mt-2 inline-block cursor-pointer text-xs text-brand-300 hover:underline">
               Subir la miniatura nueva (JPG o PNG, hasta 2 MB)
               <input type="file" accept="image/jpeg,image/png" className="hidden" disabled={busy} onChange={(e) => e.target.files?.[0] && uploadThumb(e.target.files[0])} />
             </label>
@@ -198,7 +198,7 @@ function ReviewCard({ review, onRerun }: { review: Review; onRerun: (id: string)
               <input type="checkbox" checked={use.description} onChange={(e) => setUse({ ...use, description: e.target.checked })} />
               Cambiar la descripción
             </label>
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={8} className="mt-2 w-full rounded-lg bg-slate-950 px-3 py-2 text-sm text-white" />
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={8} className="mt-2 w-full rounded-lg bg-ink-950 px-3 py-2 text-sm text-white" />
           </section>
 
           <section>
@@ -206,17 +206,17 @@ function ReviewCard({ review, onRerun }: { review: Review; onRerun: (id: string)
               <input type="checkbox" checked={use.tags} onChange={(e) => setUse({ ...use, tags: e.target.checked })} />
               Cambiar las etiquetas
             </label>
-            <input value={tagsText} onChange={(e) => setTagsText(e.target.value)} className="mt-2 w-full rounded-lg bg-slate-950 px-3 py-2 text-sm text-white" />
+            <input value={tagsText} onChange={(e) => setTagsText(e.target.value)} className="mt-2 w-full rounded-lg bg-ink-950 px-3 py-2 text-sm text-white" />
           </section>
 
-          <p className="text-xs text-slate-400">Para el próximo vídeo: {s.nextVideoLesson}</p>
+          <p className="text-xs text-ink-400">Para el próximo vídeo: {s.nextVideoLesson}</p>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button onClick={apply} disabled={busy} className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-500 disabled:opacity-50">
+            <button onClick={apply} disabled={busy} className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50">
               {busy ? "Guardando…" : "Aplicar en YouTube"}
             </button>
             {undo && (
-              <button onClick={revert} disabled={busy} className="text-sm text-slate-300 hover:underline">
+              <button onClick={revert} disabled={busy} className="text-sm text-ink-300 hover:underline">
                 Deshacer
               </button>
             )}
@@ -232,7 +232,7 @@ function ReviewCard({ review, onRerun }: { review: Review; onRerun: (id: string)
             )}
           </div>
           {review.applied?.length ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-ink-500">
               Ya aplicaste cambios a este vídeo el {review.applied.map((a) => formatDate(a.at)).join(", ")}.
             </p>
           ) : null}
@@ -266,16 +266,16 @@ export default function ReviewPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-8">
+    <div className="mx-auto max-w-5xl space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-white">Revisión de 48-72 h</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-3xl font-semibold tracking-tight text-white">Revisión de 48-72 h</h1>
+        <p className="mt-1 text-sm text-ink-400">
           Cada vídeo nuevo frente a cómo arrancaron tus últimos vídeos del mismo tipo. Nada cambia en YouTube hasta que
           pulsas «Aplicar».
         </p>
       </header>
 
-      {loading && <p className="text-sm text-slate-400">Revisando tus vídeos nuevos… (con la IA puede tardar un minuto)</p>}
+      {loading && <p className="text-sm text-ink-400">Revisando tus vídeos nuevos… (con la IA puede tardar un minuto)</p>}
 
       {data && !data.connected && (
         <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200">
@@ -289,14 +289,14 @@ export default function ReviewPage() {
       {data?.error && <p className="text-sm text-rose-300">{data.error}</p>}
 
       {data?.reach?.waiting && !data.reach.error && (
-        <p className="rounded-lg border border-slate-700 p-3 text-xs text-slate-400">
+        <p className="rounded-lg border border-ink-700 p-3 text-xs text-ink-400">
           El CTR de las miniaturas llegará en uno o dos días: YouTube prepara el primer informe de impresiones después de
           activarlo.
         </p>
       )}
 
       {data?.connected && !loading && data.reviews.length === 0 && (
-        <p className="text-sm text-slate-400">Ningún vídeo está ahora en su ventana de 48-72 horas.</p>
+        <p className="text-sm text-ink-400">Ningún vídeo está ahora en su ventana de 48-72 horas.</p>
       )}
 
       <div className="space-y-6">

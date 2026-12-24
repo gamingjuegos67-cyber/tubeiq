@@ -73,28 +73,28 @@ export default function ScheduledPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-white">Programadas</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-3xl font-semibold tracking-tight text-white">Programadas</h1>
+        <p className="mt-1 text-sm text-ink-400">
           Informes sobre tu canal, tu nicho y tus competidores que se actualizan solos. Elige la
           frecuencia: cada vez que abras esta página se generan los que toquen. De cada resultado
           puedes guardar la idea o programarla en tu mejor horario.
         </p>
       </header>
 
-      {!reports && <p className="text-sm text-slate-400">Cargando…</p>}
+      {!reports && <p className="text-sm text-ink-400">Cargando…</p>}
 
       <div className="space-y-3">
         {reports?.map((r) => (
-          <section key={r.id} className="rounded-xl border border-slate-800 bg-slate-900/60">
+          <section key={r.id} className="card">
             <div className="flex flex-wrap items-center gap-3 p-4">
               <button onClick={() => setOpen(open === r.id ? null : r.id)} className="min-w-0 flex-1 text-left">
                 <h2 className="font-semibold text-white">
-                  {r.title} {r.ai && <span className="ml-1 rounded bg-violet-500/20 px-1.5 text-[11px] text-violet-300">IA</span>}
+                  {r.title} {r.ai && <span className="ml-1 rounded bg-brand-500/20 px-1.5 text-[11px] text-brand-300">IA</span>}
                 </h2>
-                <p className="text-xs text-slate-400">{r.description}</p>
-                <p className="mt-1 text-[11px] text-slate-500">
+                <p className="text-xs text-ink-400">{r.description}</p>
+                <p className="mt-1 text-[11px] text-ink-500">
                   {running.has(r.id)
                     ? "Generando…"
                     : r.result
@@ -106,7 +106,7 @@ export default function ScheduledPage() {
               <select
                 value={r.freq}
                 onChange={(e) => changeFreq(r.id, e.target.value as Freq)}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-sm text-slate-200"
+                className="rounded-lg border border-ink-700 bg-ink-950 px-2 py-1.5 text-sm text-ink-200"
               >
                 <option value="off">Desactivado</option>
                 <option value="diaria">Cada día</option>
@@ -115,26 +115,26 @@ export default function ScheduledPage() {
               <button
                 onClick={() => run(r.id)}
                 disabled={running.has(r.id)}
-                className="rounded-lg bg-violet-600 px-3 py-1.5 text-sm text-white hover:bg-violet-500 disabled:opacity-50"
+                className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm text-white hover:bg-brand-500 disabled:opacity-50"
               >
                 {running.has(r.id) ? "…" : "Generar ahora"}
               </button>
             </div>
 
             {open === r.id && r.result && (
-              <div className="space-y-2 border-t border-slate-800 p-4">
-                {r.result.summary && <p className="text-sm text-slate-300">{r.result.summary}</p>}
-                {r.result.items.length === 0 && <p className="text-sm text-slate-500">Sin resultados esta vez.</p>}
+              <div className="space-y-2 border-t border-ink-800 p-4">
+                {r.result.summary && <p className="text-sm text-ink-300">{r.result.summary}</p>}
+                {r.result.items.length === 0 && <p className="text-sm text-ink-500">Sin resultados esta vez.</p>}
                 {r.result.items.map((it, i) => (
-                  <div key={i} className="rounded-lg bg-slate-950 p-3">
+                  <div key={i} className="rounded-lg bg-ink-950 p-3">
                     {it.url ? (
-                      <a href={it.url} target="_blank" rel="noreferrer" className="text-sm text-slate-100 hover:text-white">
+                      <a href={it.url} target="_blank" rel="noreferrer" className="text-sm text-ink-100 hover:text-white">
                         {it.title} ↗
                       </a>
                     ) : (
-                      <p className="text-sm text-slate-100">{it.title}</p>
+                      <p className="text-sm text-ink-100">{it.title}</p>
                     )}
-                    <p className="text-xs text-slate-500">{it.detail}</p>
+                    <p className="text-xs text-ink-500">{it.detail}</p>
                     {(it.video || it.idea) && (
                       <div className="mt-1">
                         <PlanButtons

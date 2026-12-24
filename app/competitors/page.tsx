@@ -75,8 +75,8 @@ export default function CompetitorsPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-white">Competidores</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-3xl font-semibold tracking-tight text-white">Competidores</h1>
+        <p className="mt-1 text-sm text-ink-400">
           Sigue a todos los canales que quieras, compara su crecimiento con el tuyo y descubre
           sus vídeos que están funcionando ahora.
         </p>
@@ -87,12 +87,12 @@ export default function CompetitorsPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="@handle, enlace del canal o nombre…"
-          className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-slate-200 placeholder:text-slate-600 focus:border-violet-500 focus:outline-none"
+          className="flex-1 rounded-lg border border-ink-700 bg-ink-900 px-4 py-2.5 text-sm text-ink-200 placeholder:text-ink-600 focus:border-brand-500 focus:outline-none"
         />
         <button
           type="submit"
           disabled={adding || !query.trim()}
-          className="rounded-lg bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+          className="rounded-lg bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-500 disabled:opacity-50"
         >
           {adding ? "Añadiendo…" : "Seguir canal"}
         </button>
@@ -100,29 +100,29 @@ export default function CompetitorsPage() {
       {addError && <p className="text-sm text-rose-400">{addError}</p>}
 
       {candidates && (
-        <section className="rounded-xl border border-violet-500/30 bg-violet-500/5 p-4">
+        <section className="rounded-xl border border-brand-500/30 bg-brand-500/5 p-4">
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm text-slate-300">¿Cuál de estos canales es?</p>
+            <p className="text-sm text-ink-300">¿Cuál de estos canales es?</p>
             <button
               onClick={() => setCandidates(null)}
-              className="text-xs text-slate-500 hover:text-slate-300"
+              className="text-xs text-ink-500 hover:text-ink-300"
             >
               Cancelar
             </button>
           </div>
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {candidates.map((c) => (
               <li key={c.id}>
                 <button
                   onClick={() => add(null, c.id)}
                   disabled={adding}
-                  className="flex w-full items-center gap-3 rounded-lg bg-slate-900/80 p-2.5 text-left hover:bg-slate-800 disabled:opacity-50"
+                  className="flex w-full items-center gap-3 rounded-lg bg-ink-900/80 p-2.5 text-left hover:bg-ink-800 disabled:opacity-50"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={c.thumbnail} alt="" className="h-9 w-9 shrink-0 rounded-full" />
                   <span className="min-w-0">
-                    <span className="block truncate text-sm text-slate-200">{c.title}</span>
-                    <span className="block truncate text-xs text-slate-500">
+                    <span className="block truncate text-sm text-ink-200">{c.title}</span>
+                    <span className="block truncate text-xs text-ink-500">
                       {c.handle} · {formatNumber(c.subscribers)} suscriptores ·{" "}
                       {formatNumber(c.videoCount)} vídeos
                     </span>
@@ -137,17 +137,17 @@ export default function CompetitorsPage() {
       {error ? (
         <p className="text-rose-400">{error}</p>
       ) : !channels ? (
-        <p className="text-slate-500">Cargando competidores…</p>
+        <p className="text-ink-500">Cargando competidores…</p>
       ) : (
         <>
-          <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-400">
+          <section className="card p-6">
+            <h2 className="mb-4 text-base font-semibold text-ink-100">
               Comparativa de canales
             </h2>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-800 text-left text-xs uppercase tracking-wide text-slate-500">
+                  <tr className="border-b border-ink-800 text-left text-xs text-ink-500">
                     <th className="py-2 pr-4 font-medium">Canal</th>
                     <th className="py-2 pr-4 font-medium">Suscriptores</th>
                     <th className="py-2 pr-4 font-medium">Vistas</th>
@@ -164,7 +164,7 @@ export default function CompetitorsPage() {
                     .map((c) => (
                       <tr
                         key={c.id}
-                        className={`border-b border-slate-800/60 last:border-0 ${c.own ? "bg-violet-500/5" : ""}`}
+                        className={`border-b border-ink-800/60 last:border-0 ${c.own ? "bg-brand-500/5" : ""}`}
                       >
                         <td className="py-2.5 pr-4">
                           <a
@@ -175,15 +175,15 @@ export default function CompetitorsPage() {
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={c.thumbnail} alt="" className="h-8 w-8 shrink-0 rounded-full" />
-                            <span className="truncate text-slate-200">
+                            <span className="truncate text-ink-200">
                               {c.title}
-                              {c.own && <span className="ml-1.5 text-xs text-violet-400">(tú)</span>}
+                              {c.own && <span className="ml-1.5 text-xs text-brand-400">(tú)</span>}
                             </span>
                           </a>
                         </td>
-                        <td className="py-2.5 pr-4 text-slate-300">{formatNumber(c.latest?.subscribers ?? 0)}</td>
-                        <td className="py-2.5 pr-4 text-slate-300">{formatNumber(c.latest?.views ?? 0)}</td>
-                        <td className="py-2.5 pr-4 text-slate-400">{formatNumber(c.latest?.videoCount ?? 0)}</td>
+                        <td className="py-2.5 pr-4 text-ink-300">{formatNumber(c.latest?.subscribers ?? 0)}</td>
+                        <td className="py-2.5 pr-4 text-ink-300">{formatNumber(c.latest?.views ?? 0)}</td>
+                        <td className="py-2.5 pr-4 text-ink-400">{formatNumber(c.latest?.videoCount ?? 0)}</td>
                         <td className="py-2.5 pr-4">
                           <Growth g={c.growth7} field="views" />
                         </td>
@@ -199,7 +199,7 @@ export default function CompetitorsPage() {
                               onClick={() => remove(c.id)}
                               title="Dejar de seguir"
                               aria-label={`Dejar de seguir ${c.title}`}
-                              className="rounded px-2 py-1 text-xs text-slate-500 hover:bg-rose-500/10 hover:text-rose-400"
+                              className="rounded px-2 py-1 text-xs text-ink-500 hover:bg-rose-500/10 hover:text-rose-400"
                             >
                               ✕
                             </button>
@@ -210,7 +210,7 @@ export default function CompetitorsPage() {
                 </tbody>
               </table>
             </div>
-            <p className="mt-3 text-xs text-slate-600">
+            <p className="mt-3 text-xs text-ink-600">
               {since && <>Historial desde el {formatDate(since)}. </>}
               TubeIQ guarda una foto de cada canal el día que abres esta página; el crecimiento
               aparece a partir del segundo día. YouTube redondea los suscriptores de canales
@@ -219,7 +219,7 @@ export default function CompetitorsPage() {
           </section>
 
           {channels.length <= 1 ? (
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-ink-400">
               Añade tu primer competidor arriba para ver sus vídeos que están funcionando.
             </p>
           ) : (
@@ -241,14 +241,14 @@ function Growth({
   g: CompetitorRow["growth7"];
   field: "views" | "subscribers";
 }) {
-  if (!g) return <span className="text-xs text-slate-600">desde mañana</span>;
+  if (!g) return <span className="text-xs text-ink-600">desde mañana</span>;
   const n = g[field];
   return (
-    <span className={n > 0 ? "text-emerald-400" : n < 0 ? "text-rose-400" : "text-slate-400"}>
+    <span className={n > 0 ? "text-emerald-400" : n < 0 ? "text-rose-400" : "text-ink-400"}>
       {n > 0 ? "+" : n < 0 ? "−" : ""}
       {formatNumber(Math.abs(n))}
       {(field === "views" ? g.days < 7 : g.days < 30) && (
-        <span className="ml-1 text-xs text-slate-500">({g.days} d)</span>
+        <span className="ml-1 text-xs text-ink-500">({g.days} d)</span>
       )}
     </span>
   );
@@ -285,12 +285,12 @@ function CompetitorVideos({
       .slice(0, 25);
   }, [videos, channels, period, format, sortBy, includeOwn, now]);
 
-  const select = "rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200";
+  const select = "rounded-lg border border-ink-700 bg-ink-900 px-2.5 py-1.5 text-xs text-ink-200";
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+    <section className="card p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">
+        <h2 className="text-base font-semibold text-ink-100">
           Vídeos de tus competidores que están funcionando
         </h2>
         <div className="flex flex-wrap items-center gap-2">
@@ -309,19 +309,19 @@ function CompetitorVideos({
             <option value="vph">Por vistas/hora</option>
             <option value="views">Por vistas</option>
           </select>
-          <label className="flex items-center gap-1.5 text-xs text-slate-400">
+          <label className="flex items-center gap-1.5 text-xs text-ink-400">
             <input type="checkbox" checked={includeOwn} onChange={(e) => setIncludeOwn(e.target.checked)} />
             Incluir mi canal
           </label>
         </div>
       </div>
       {list.length === 0 ? (
-        <p className="text-sm text-slate-500">No hay vídeos en este periodo.</p>
+        <p className="text-sm text-ink-500">No hay vídeos en este periodo.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-800 text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr className="border-b border-ink-800 text-left text-xs text-ink-500">
                 <th className="py-2 pr-4 font-medium">Vídeo</th>
                 <th className="py-2 pr-4 font-medium">Atípico</th>
                 <th className="py-2 pr-4 font-medium">Vistas</th>
@@ -331,7 +331,7 @@ function CompetitorVideos({
             </thead>
             <tbody>
               {list.map((v) => (
-                <tr key={v.id} className="border-b border-slate-800/60 last:border-0">
+                <tr key={v.id} className="border-b border-ink-800/60 last:border-0">
                   <td className="max-w-md py-2.5 pr-4">
                     <a
                       href={`https://www.youtube.com/watch?v=${v.id}`}
@@ -342,34 +342,34 @@ function CompetitorVideos({
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={v.thumbnail} alt="" className="h-9 w-16 shrink-0 rounded object-cover" />
                       <span className="min-w-0">
-                        <span className="block truncate text-slate-200">{v.title}</span>
-                        <span className="block truncate text-xs text-slate-500">{v.channelTitle}</span>
+                        <span className="block truncate text-ink-200">{v.title}</span>
+                        <span className="block truncate text-xs text-ink-500">{v.channelTitle}</span>
                       </span>
                     </a>
                   </td>
                   <td
                     className={`py-2.5 pr-4 font-semibold ${
                       v.outlier === null
-                        ? "text-slate-500"
+                        ? "text-ink-500"
                         : v.outlier >= 2
                           ? "text-emerald-400"
                           : v.outlier >= 1
-                            ? "text-slate-200"
+                            ? "text-ink-200"
                             : "text-rose-400"
                     }`}
                   >
                     {v.outlier === null ? "—" : formatX(v.outlier)}
                   </td>
-                  <td className="py-2.5 pr-4 text-slate-300">{formatNumber(v.views)}</td>
-                  <td className="py-2.5 pr-4 text-slate-400">{formatNumber(Math.round(v.vph))}</td>
-                  <td className="py-2.5 text-slate-400">{formatDate(v.publishedAt)}</td>
+                  <td className="py-2.5 pr-4 text-ink-300">{formatNumber(v.views)}</td>
+                  <td className="py-2.5 pr-4 text-ink-400">{formatNumber(Math.round(v.vph))}</td>
+                  <td className="py-2.5 text-ink-400">{formatDate(v.publishedAt)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      <p className="mt-3 text-xs text-slate-600">
+      <p className="mt-3 text-xs text-ink-600">
         Atípico = vistas ÷ mediana de los últimos 30 vídeos del mismo tipo de ese canal.
       </p>
     </section>
@@ -388,17 +388,17 @@ function TopTags({ videos }: { videos: CompetitorVideo[] }) {
   }, [videos]);
   if (tags.length === 0) return null;
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">
+    <section className="card p-6">
+      <h2 className="mb-3 text-base font-semibold text-ink-100">
         Etiquetas más usadas por tus competidores
       </h2>
       <div className="flex flex-wrap gap-2">
         {tags.map(([tag, n]) => (
           <span
             key={tag}
-            className="rounded-full border border-violet-500/30 bg-violet-600/15 px-3 py-1 text-xs text-violet-300"
+            className="rounded-full border border-brand-500/30 bg-brand-600/15 px-3 py-1 text-xs text-brand-300"
           >
-            {tag} {n > 1 && <span className="text-violet-500">×{n}</span>}
+            {tag} {n > 1 && <span className="text-brand-500">×{n}</span>}
           </span>
         ))}
       </div>
