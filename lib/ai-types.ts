@@ -19,3 +19,9 @@ export type Schema =
       propertyOrdering?: string[];
       description?: string;
     };
+
+/** Imagen que acompaña al texto (por ejemplo, una miniatura), en base64. */
+export interface AiImage {
+  mime: "image/jpeg" | "image/png" | "image/webp";
+  data: string;
+}

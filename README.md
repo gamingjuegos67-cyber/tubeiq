@@ -170,6 +170,16 @@ Sigue **todos los canales que quieras**, con una foto diaria de sus
 estadísticas para ver su crecimiento a 7 y 30 días, comparado con el tuyo, y
 sus vídeos recientes que están funcionando (atípico y vistas por hora).
 
+- **Pulsa un vídeo** y la IA te dice por qué funcionó (tema, título,
+  miniatura, público…) y cómo aplicarlo en tu canal: qué mantener y qué
+  cambiar, títulos, 4 opciones de miniatura para probar con tu foto, ganchos,
+  estructura y búsquedas. Desde ahí creas el vídeo o lo programas. Analiza el
+  título, la miniatura, la descripción, los comentarios y los números; no ve
+  el vídeo por dentro.
+- **Canales recomendados**: creadores de tu nicho, de Estados Unidos o en
+  español, activos y con entre un tercio y diez veces tus suscriptores, con
+  lo que puedes aprender de cada uno.
+
 ## Instalación paso a paso
 
 ### 1. Requisitos previos
@@ -332,6 +342,8 @@ no repetir consultas.
 | Ideas de búsquedas (autocompletado) | **0** | 6 h |
 | Competencia de una búsqueda o vídeos que explotan | ~102 unidades | 6 h |
 | Página de competidores | ~3 unidades por canal | 30 min |
+| Buscar canales recomendados | ~550 unidades | se guarda |
+| Analizar un vídeo de un competidor | ~5 unidades | se guarda |
 | Seguir un competidor por @handle o enlace | 1 unidad | — |
 | Seguir un competidor por nombre (búsqueda) | ~100 unidades | — |
 | Búsqueda en Keywords | ~800 unidades (8 variantes × 100) | 5 min |
@@ -357,6 +369,8 @@ YouTube Analytics y Gemini tienen sus propias cuotas, aparte de esta.
   programado.
 - **`data/comments.json`**: comentarios ya respondidos o ignorados.
 - **`data/courses.json`**: tus cursos guardados (los 50 más recientes).
+- **`data/recommendations.json`** y **`data/video-analyses.json`**: canales
+  recomendados y vídeos analizados (los 100 últimos).
 - **`data/course-packs/`**: las lecciones creadas de cada curso y tu avance.
 - **`data/reviews.json`** y **`data/reach.json`**: revisiones de 48-72 h y
   el CTR diario de tus miniaturas.
@@ -419,6 +433,8 @@ lib/
   keyword-ideas.ts         # Autocompletado de YouTube
   niche.ts                 # Competencia y vídeos atípicos de un tema
   competitors.ts           # Competidores e historial diario
+  recommend.ts             # Canales recomendados de tu nicho y tamaño
+  video-analysis.ts        # Por qué funcionó un vídeo y cómo adaptarlo
   ai.ts                    # Cliente de IA (Gemini o Claude, según el menú)
   ai-provider.ts           # Modelo elegido (data/ai-provider.json)
   claude-code.ts           # Claude a través de Claude Code, sin API

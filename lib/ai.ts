@@ -2,10 +2,10 @@
 // (Google AI Studio, plan gratuito) o Claude (Claude Code en este PC, sin API),
 // según lo elegido en el menú.
 import { getProvider } from "./ai-provider";
-import { AiError, type Schema } from "./ai-types";
+import { AiError, type AiImage, type Schema } from "./ai-types";
 import { callClaude } from "./claude-code";
 
-export { AiError, type Schema };
+export { AiError, type AiImage, type Schema };
 
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 
@@ -34,7 +34,8 @@ async function callGemini<T>(
   system: string,
   prompt: string,
   schema: Schema,
-  timeoutMs = 100_000
+  timeoutMs = 100_000,
+  image?: AiImage
 ): Promise<T> {
   const res = await fetch(`${GEMINI_URL}/${model}:generateContent`, {
     method: "POST",
@@ -45,7 +46,7 @@ async function callGemini<T>(
     },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      contents: [{ role: "user", parts: [...(image ? [{ inlineData: { mimeType: image.mime, data: image.data } }] : []), { text: prompt }] }],
       generationConfig: {
         responseMimeType: "application/json",
         responseSchema: schema,
@@ -110,9 +111,10 @@ export async function generateJSON<T>(opts: {
   quality?: AiQuality;
   /** espera máxima del primer modelo; si no responde, se pasa al otro */
   timeoutMs?: number;
+  image?: AiImage;
 }): Promise<{ data: T; model: string }> {
   // sin pasar a Gemini si falla: se respeta el modelo elegido
-  if (getProvider() === "claude") return callClaude<T>(opts.system, opts.prompt, opts.schema);
+  if (getProvider() === "claude") return callClaude<T>(opts.system, opts.prompt, opts.schema, opts.image);
   if (!aiConfigured()) {
     throw new AiError("Elige Claude en el menú o añade GEMINI_API_KEY en .env.local y reinicia la app.", 400);
   }
@@ -134,7 +136,7 @@ export async function generateJSON<T>(opts: {
     const model = MODELS[q];
     try {
       const timeout = q === quality ? opts.timeoutMs : undefined;
-      return { data: await callGemini<T>(model, opts.system, opts.prompt, opts.schema, timeout), model };
+      return { data: await callGemini<T>(model, opts.system, opts.prompt, opts.schema, timeout, opts.image), model };
     } catch (err) {
       last = err;
       // un tiempo agotado solo se reintenta (con el otro modelo) si era el corto

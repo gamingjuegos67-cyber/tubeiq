@@ -1,7 +1,9 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import RecommendedChannels from "@/components/RecommendedChannels";
 import Sparkline from "@/components/Sparkline";
+import VideoAnalysis, { type VideoRef } from "@/components/VideoAnalysis";
 import { formatDate, formatNumber, formatX } from "@/lib/format";
 import type { ChannelCandidate, CompetitorRow, CompetitorVideo } from "@/lib/competitors";
 
@@ -14,6 +16,8 @@ export default function CompetitorsPage() {
   const [videos, setVideos] = useState<CompetitorVideo[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
+  const [selected, setSelected] = useState<VideoRef | null>(null);
+  const closeVideo = useCallback(() => setSelected(null), []);
 
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
@@ -77,8 +81,8 @@ export default function CompetitorsPage() {
       <header>
         <h1 className="text-4xl font-semibold tracking-[-0.035em] text-white">Competidores</h1>
         <p className="mt-1 text-sm text-ink-400">
-          Sigue a todos los canales que quieras, compara su crecimiento con el tuyo y descubre
-          sus vídeos que están funcionando ahora.
+          Sigue a todos los canales que quieras y compara su crecimiento con el tuyo. Pulsa
+          cualquiera de sus vídeos para ver por qué funcionó y cómo adaptarlo a tu canal.
         </p>
       </header>
 
@@ -133,6 +137,8 @@ export default function CompetitorsPage() {
           </ul>
         </section>
       )}
+
+      {selected && <VideoAnalysis key={selected.id} video={selected} onClose={closeVideo} />}
 
       {error ? (
         <p className="text-rose-400">{error}</p>
@@ -224,12 +230,14 @@ export default function CompetitorsPage() {
             </p>
           ) : (
             <>
-              <CompetitorVideos videos={videos} channels={channels} />
+              <CompetitorVideos videos={videos} channels={channels} onVideo={setSelected} />
               <TopTags videos={videos.filter((v) => !channels.find((c) => c.id === v.channelId)?.own)} />
             </>
           )}
         </>
       )}
+
+      <RecommendedChannels onFollowed={() => setReload((n) => n + 1)} onVideo={setSelected} />
     </div>
   );
 }
@@ -257,9 +265,11 @@ function Growth({
 function CompetitorVideos({
   videos,
   channels,
+  onVideo,
 }: {
   videos: CompetitorVideo[];
   channels: CompetitorRow[];
+  onVideo: (v: VideoRef) => void;
 }) {
   const [period, setPeriod] = useState<Period>(30);
   const [format, setFormat] = useState<Format>("long");
@@ -333,11 +343,10 @@ function CompetitorVideos({
               {list.map((v) => (
                 <tr key={v.id} className="border-b border-ink-800/60 last:border-0">
                   <td className="max-w-md py-2.5 pr-4">
-                    <a
-                      href={`https://www.youtube.com/watch?v=${v.id}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center gap-3 hover:text-white"
+                    <button
+                      onClick={() => onVideo(v)}
+                      title="Ver por qué funcionó y cómo adaptarlo"
+                      className="flex w-full items-center gap-3 text-left hover:text-white"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={v.thumbnail} alt="" className="h-9 w-16 shrink-0 rounded object-cover" />
@@ -345,7 +354,7 @@ function CompetitorVideos({
                         <span className="block truncate text-ink-200">{v.title}</span>
                         <span className="block truncate text-xs text-ink-500">{v.channelTitle}</span>
                       </span>
-                    </a>
+                    </button>
                   </td>
                   <td
                     className={`py-2.5 pr-4 font-semibold ${
@@ -370,7 +379,7 @@ function CompetitorVideos({
         </div>
       )}
       <p className="mt-3 text-xs text-ink-600">
-        Atípico = vistas ÷ mediana de los últimos 30 vídeos del mismo tipo de ese canal.
+        Pulsa un vídeo para analizarlo. Atípico = vistas ÷ mediana de los últimos 30 vídeos del mismo tipo de ese canal.
       </p>
     </section>
   );

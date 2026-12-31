@@ -71,14 +71,14 @@ async function save(store: Store): Promise<void> {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-interface YtChannel {
+export interface YtChannel {
   id: string;
-  snippet: { title: string; customUrl?: string; thumbnails?: { default?: { url: string } } };
+  snippet: { title: string; description?: string; country?: string; customUrl?: string; thumbnails?: { default?: { url: string } } };
   statistics: { subscriberCount?: string; viewCount?: string; videoCount?: string };
   contentDetails: { relatedPlaylists: { uploads: string } };
 }
 
-async function fetchChannels(ids: string[]): Promise<YtChannel[]> {
+export async function fetchChannels(ids: string[]): Promise<YtChannel[]> {
   const out: YtChannel[] = [];
   for (let i = 0; i < ids.length; i += 50) {
     const data = await yt<{ items?: YtChannel[] }>("channels", {
@@ -253,78 +253,80 @@ export async function getCompetitors(): Promise<CompetitorRow[]> {
 
 let videoCache: { at: number; key: string; videos: CompetitorVideo[] } | null = null;
 
-function median(values: number[]): number {
+export function median(values: number[]): number {
   if (values.length === 0) return 0;
   const s = [...values].sort((a, b) => a - b);
   const m = s.length >> 1;
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
-/** Últimos vídeos de cada canal seguido, con atípico y vistas por hora. */
+/** Últimos vídeos de un canal (2 unidades de cuota), con atípico y vistas por hora. */
+export async function getRecentVideos(ch: YtChannel): Promise<CompetitorVideo[]> {
+  const uploads = await yt<{ items?: { contentDetails: { videoId: string } }[] }>(
+    "playlistItems",
+    {
+      part: "contentDetails",
+      playlistId: ch.contentDetails.relatedPlaylists.uploads,
+      maxResults: String(RECENT_PER_CHANNEL),
+    }
+  );
+  const ids = (uploads.items ?? []).map((i) => i.contentDetails.videoId);
+  if (ids.length === 0) return [];
+  const data = await yt<{
+    items: {
+      id: string;
+      snippet: {
+        title: string;
+        publishedAt: string;
+        tags?: string[];
+        thumbnails?: { medium?: { url: string } };
+      };
+      statistics: { viewCount?: string };
+      contentDetails: { duration: string };
+    }[];
+  }>("videos", { part: "snippet,statistics,contentDetails", id: ids.join(",") });
+
+  const videos = data.items.map((v) => {
+    const hours = Math.max(1, (Date.now() - Date.parse(v.snippet.publishedAt)) / 3600000);
+    const views = Number(v.statistics.viewCount ?? 0);
+    return {
+      id: v.id,
+      channelId: ch.id,
+      channelTitle: ch.snippet.title,
+      title: v.snippet.title,
+      thumbnail: v.snippet.thumbnails?.medium?.url ?? "",
+      publishedAt: v.snippet.publishedAt,
+      views,
+      durationSec: parseDuration(v.contentDetails.duration),
+      tags: v.snippet.tags ?? [],
+      outlier: null as number | null,
+      vph: Math.round((views / hours) * 10) / 10,
+    };
+  });
+  // atípico frente a los otros vídeos recientes del mismo tipo del canal
+  for (const isShort of [true, false]) {
+    const group = videos.filter((v) => (v.durationSec <= 180) === isShort);
+    for (const v of group) {
+      const others = group.filter((o) => o.id !== v.id).map((o) => o.views);
+      const base = median(others);
+      v.outlier = others.length >= 3 && base > 0 ? Math.round((v.views / base) * 10) / 10 : null;
+    }
+  }
+  return videos;
+}
+
+/** Últimos vídeos de cada canal seguido. */
 export async function getCompetitorVideos(rows: CompetitorRow[]): Promise<CompetitorVideo[]> {
   const key = rows.map((r) => r.id).sort().join(",");
   if (videoCache && videoCache.key === key && Date.now() - videoCache.at < VIDEO_CACHE_MS) {
     return videoCache.videos;
   }
   const channels = await fetchChannels(rows.map((r) => r.id));
-  const all: CompetitorVideo[] = [];
+  const videos = (await Promise.all(channels.map(getRecentVideos))).flat();
+  videoCache = { at: Date.now(), key, videos };
+  return videos;
+}
 
-  await Promise.all(
-    channels.map(async (ch) => {
-      const uploads = await yt<{ items?: { contentDetails: { videoId: string } }[] }>(
-        "playlistItems",
-        {
-          part: "contentDetails",
-          playlistId: ch.contentDetails.relatedPlaylists.uploads,
-          maxResults: String(RECENT_PER_CHANNEL),
-        }
-      );
-      const ids = (uploads.items ?? []).map((i) => i.contentDetails.videoId);
-      if (ids.length === 0) return;
-      const data = await yt<{
-        items: {
-          id: string;
-          snippet: {
-            title: string;
-            publishedAt: string;
-            tags?: string[];
-            thumbnails?: { medium?: { url: string } };
-          };
-          statistics: { viewCount?: string };
-          contentDetails: { duration: string };
-        }[];
-      }>("videos", { part: "snippet,statistics,contentDetails", id: ids.join(",") });
-
-      const videos = data.items.map((v) => {
-        const hours = Math.max(1, (Date.now() - Date.parse(v.snippet.publishedAt)) / 3600000);
-        const views = Number(v.statistics.viewCount ?? 0);
-        return {
-          id: v.id,
-          channelId: ch.id,
-          channelTitle: ch.snippet.title,
-          title: v.snippet.title,
-          thumbnail: v.snippet.thumbnails?.medium?.url ?? "",
-          publishedAt: v.snippet.publishedAt,
-          views,
-          durationSec: parseDuration(v.contentDetails.duration),
-          tags: v.snippet.tags ?? [],
-          outlier: null as number | null,
-          vph: Math.round((views / hours) * 10) / 10,
-        };
-      });
-      // atípico frente a los otros vídeos recientes del mismo tipo del canal
-      for (const isShort of [true, false]) {
-        const group = videos.filter((v) => (v.durationSec <= 180) === isShort);
-        for (const v of group) {
-          const others = group.filter((o) => o.id !== v.id).map((o) => o.views);
-          const base = median(others);
-          v.outlier = others.length >= 3 && base > 0 ? Math.round((v.views / base) * 10) / 10 : null;
-        }
-      }
-      all.push(...videos);
-    })
-  );
-
-  videoCache = { at: Date.now(), key, videos: all };
-  return all;
+export async function trackedIds(): Promise<string[]> {
+  return (await load()).channels.map((c) => c.id);
 }

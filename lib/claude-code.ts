@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
-import { AiError, type Schema } from "./ai-types";
+import { AiError, type AiImage, type Schema } from "./ai-types";
 
 const MODEL = process.env.CLAUDE_MODEL || "sonnet";
 const TIMEOUT_MS = 180_000;
@@ -102,7 +102,8 @@ interface ClaudeResult {
 export async function callClaude<T>(
   system: string,
   prompt: string,
-  schema: Schema
+  schema: Schema,
+  image?: AiImage
 ): Promise<{ data: T; model: string }> {
   const out = await limited(() =>
     run(
@@ -122,19 +123,32 @@ export async function callClaude<T>(
         "low",
         "--system-prompt",
         system,
-        "--output-format",
-        "json",
+        // con imagen hay que usar el formato por líneas; el resultado es la última
+        ...(image
+          ? ["--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]
+          : ["--output-format", "json"]),
         "--json-schema",
         JSON.stringify(toJsonSchema(schema)),
       ],
-      prompt,
+      image
+        ? JSON.stringify({
+            type: "user",
+            message: {
+              role: "user",
+              content: [
+                { type: "image", source: { type: "base64", media_type: image.mime, data: image.data } },
+                { type: "text", text: prompt },
+              ],
+            },
+          }) + "\n"
+        : prompt,
       TIMEOUT_MS
     )
   );
 
   let json: ClaudeResult;
   try {
-    json = JSON.parse(out) as ClaudeResult;
+    json = JSON.parse(image ? out.trim().split("\n").at(-1)! : out) as ClaudeResult;
   } catch {
     throw new AiError("Claude Code no devolvió una respuesta válida. Inténtalo de nuevo.");
   }
