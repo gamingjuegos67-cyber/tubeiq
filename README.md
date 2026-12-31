@@ -327,8 +327,9 @@ en una terminal e inicia sesión. TubeIQ no ve ni guarda tus credenciales.
   puedes volver a Gemini; no cambia solo.
 - Es para uso personal en tu PC. Si ofreces la app a otras personas, Anthropic
   pide usar claves de API.
-- Opcional en `.env.local`: `CLAUDE_MODEL` (por defecto `sonnet`) y
-  `CLAUDE_PATH` si Claude Code está en otra carpeta.
+- Con Claude activo, debajo eliges **Haiku** (rápido), **Sonnet** (equilibrado,
+  el de por defecto) u **Opus** (más calidad, gasta más de tu plan).
+- Opcional en `.env.local`: `CLAUDE_PATH` si Claude Code está en otra carpeta.
 
 > En el plan gratuito, Google puede usar lo que se envía (títulos y
 > estadísticas de tu canal) para mejorar sus productos.

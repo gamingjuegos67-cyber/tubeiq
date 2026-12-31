@@ -5,9 +5,9 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
+import { getClaudeModel } from "./ai-provider";
 import { AiError, type AiImage, type Schema } from "./ai-types";
 
-const MODEL = process.env.CLAUDE_MODEL || "sonnet";
 const TIMEOUT_MS = 180_000;
 const MAX_PARALLEL = 4;
 
@@ -105,6 +105,7 @@ export async function callClaude<T>(
   schema: Schema,
   image?: AiImage
 ): Promise<{ data: T; model: string }> {
+  const model = getClaudeModel();
   const out = await limited(() =>
     run(
       [
@@ -118,7 +119,7 @@ export async function callClaude<T>(
         "",
         "--no-session-persistence",
         "--model",
-        MODEL,
+        model,
         "--effort",
         "low",
         "--system-prompt",
@@ -167,7 +168,7 @@ export async function callClaude<T>(
     throw new AiError("Claude devolvió un error. Inténtalo de nuevo.");
   }
   if (!json.structured_output) throw new AiError("Claude devolvió una respuesta incompleta. Inténtalo de nuevo.");
-  return { data: json.structured_output as T, model: Object.keys(json.modelUsage ?? {})[0] ?? `claude (${MODEL})` };
+  return { data: json.structured_output as T, model: Object.keys(json.modelUsage ?? {})[0] ?? `claude (${model})` };
 }
 
 /** ¿Está Claude Code instalado y con la sesión de claude.ai iniciada? */
