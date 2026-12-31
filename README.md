@@ -97,9 +97,20 @@ presentar uno de pago). En alrededor de un minuto entrega:
   tráiler, cuestionario, ideas para monetizarlo, consejos de publicación y
   palabras clave (con ✓ las que aparecen en el autocompletado de YouTube).
 
-Desde cada lección puedes **crear el vídeo** (abre Crear vídeo con la idea
-ya escrita) o **programarla** en el calendario, de una en una o todas a la
-vez. El curso se copia o se descarga en Markdown y queda guardado en «Mis
+Después creas los vídeos sin salir del curso:
+- **Crear completo** en una lección hace su pack: títulos, miniatura,
+  guion, descripción, etiquetas y comentario fijado.
+- **Crear siguiente lección**, al final de cada una, abre la siguiente y la
+  crea.
+- **Crear todo el curso** hace todas las que faltan, una detrás de otra. Se
+  puede parar y seguir después; si se agota el límite de la IA, se para y
+  conserva lo hecho.
+- Cada lección muestra su estado (pendiente, creada o grabada) y al volver
+  se abre por la que ibas. La creación sigue aunque salgas de la página,
+  mientras TubeIQ esté abierto en el PC.
+
+También puedes **programar** las lecciones en el calendario, de una en una o
+todas a la vez. El curso se copia o se descarga en Markdown y queda guardado en «Mis
 cursos». Revisa los ganchos y los datos antes de grabar.
 
 ### 📅 Calendario y ⏱️ Programadas
@@ -346,6 +357,7 @@ YouTube Analytics y Gemini tienen sus propias cuotas, aparte de esta.
   programado.
 - **`data/comments.json`**: comentarios ya respondidos o ignorados.
 - **`data/courses.json`**: tus cursos guardados (los 50 más recientes).
+- **`data/course-packs/`**: las lecciones creadas de cada curso y tu avance.
 - **`data/reviews.json`** y **`data/reach.json`**: revisiones de 48-72 h y
   el CTR diario de tus miniaturas.
 - **Tu voz** (perfil para el guion) se guarda solo en tu navegador.
@@ -414,6 +426,7 @@ lib/
   ai-tasks.ts              # Coach, ideas, títulos y descripción
   pack.ts                  # Pack completo: ideas, empaquetado, guion, SEO, remix
   course.ts                # Cursos: temario, lecciones, cuestionario y textos
+  course-packs.ts          # Pack de cada lección, cola en segundo plano y avance
   hooks.ts                 # Puntuador de ganchos (21 fórmulas)
   title-lint.ts            # Revisor de título + miniatura
   foryou.ts                # Investigación «Para ti»

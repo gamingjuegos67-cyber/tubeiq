@@ -2,10 +2,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { AiError, aiConfigured } from "@/lib/ai";
 import { getChannelContext } from "@/lib/ai-context";
 import { createCourse, deleteCourse, getCourse, listCourses, updateCourse, type CourseGoal, type CourseLevel } from "@/lib/course";
+import { deletePacks, enqueue, getAllPacks, getLessonPack, getProgress, lessonAt, lessonKeys, stop, updateLesson } from "@/lib/course-packs";
 import { REFRESH_COOKIE } from "@/lib/google-auth";
 import { addItem } from "@/lib/planner";
 
-// Cursos: GET → lista (o ?id= uno). POST { action: "create" | "plan", … }. PATCH { id, title, subtitle }. DELETE ?id=
+// Cursos: GET → lista (o ?id= uno; con &view=progress, &view=packs o &lesson=0-1, sus lecciones).
+// POST { action: "create" | "plan" | "lessons" | "stop", … }. DELETE ?id=
+// PATCH { id, title, subtitle } o { id, lesson, recorded | titleIdx | hookIdx | last }.
 export const maxDuration = 300;
 
 const clip = (s: unknown, n: number) => (typeof s === "string" ? s.trim().slice(0, n) || undefined : undefined);
@@ -14,7 +17,16 @@ export async function GET(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id");
   if (id) {
     const c = await getCourse(id);
-    return c ? NextResponse.json(c) : NextResponse.json({ error: "No existe ese curso" }, { status: 404 });
+    if (!c) return NextResponse.json({ error: "No existe ese curso" }, { status: 404 });
+    const view = request.nextUrl.searchParams.get("view");
+    const lesson = request.nextUrl.searchParams.get("lesson");
+    if (view === "progress") return NextResponse.json(await getProgress(c.id));
+    if (view === "packs") return NextResponse.json({ packs: await getAllPacks(c.id) });
+    if (lesson) {
+      const pack = lessonAt(c, lesson) ? await getLessonPack(c.id, lesson) : null;
+      return pack ? NextResponse.json(pack) : NextResponse.json({ error: "Esa lección aún no está creada" }, { status: 404 });
+    }
+    return NextResponse.json(c);
   }
   return NextResponse.json({ courses: await listCourses() });
 }
@@ -31,6 +43,8 @@ interface Body {
   id?: string;
   lessons?: { module: number; lesson: number }[];
   schedule?: boolean;
+  keys?: string[];
+  rewrite?: boolean;
 }
 
 export async function POST(request: NextRequest) {
@@ -71,6 +85,27 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ added: added.length, first: added[0]?.date ?? null, last: added.at(-1)?.date ?? null });
   }
 
+  if (body.action === "lessons" || body.action === "stop") {
+    const c = body.id ? await getCourse(body.id) : null;
+    if (!c) return NextResponse.json({ error: "No existe ese curso" }, { status: 404 });
+    if (body.action === "stop") {
+      stop(c.id);
+      return NextResponse.json(await getProgress(c.id));
+    }
+    if (!aiConfigured()) return NextResponse.json({ error: "Elige Claude en el menú o añade GEMINI_API_KEY en .env.local y reinicia la app." }, { status: 400 });
+    // sin `keys`: todas las que faltan, en orden
+    const { created } = await getProgress(c.id);
+    const picked = Array.isArray(body.keys)
+      ? body.keys.filter((k) => typeof k === "string" && lessonAt(c, k))
+      : lessonKeys(c).filter((k) => !created[k]);
+    enqueue(c, picked.map((key) => ({ key, rewrite: body.rewrite === true })), {
+      first: Array.isArray(body.keys),
+      voice: clip(body.voice, 2000),
+      refreshToken: request.cookies.get(REFRESH_COOKIE)?.value,
+    });
+    return NextResponse.json(await getProgress(c.id));
+  }
+
   if (body.action !== "create") return NextResponse.json({ error: "Acción desconocida" }, { status: 400 });
   if (!aiConfigured()) return NextResponse.json({ error: "Elige Claude en el menú o añade GEMINI_API_KEY en .env.local y reinicia la app." }, { status: 400 });
   const topic = clip(body.topic, 200);
@@ -102,8 +137,28 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const body = (await request.json().catch(() => ({}))) as { id?: string; title?: string; subtitle?: string };
+  const body = (await request.json().catch(() => ({}))) as {
+    id?: string;
+    title?: string;
+    subtitle?: string;
+    lesson?: string;
+    recorded?: boolean;
+    titleIdx?: number;
+    hookIdx?: number;
+    last?: boolean;
+  };
   if (!body.id) return NextResponse.json({ error: "Falta id" }, { status: 400 });
+  if (typeof body.lesson === "string") {
+    const course = await getCourse(body.id);
+    if (!course || !lessonAt(course, body.lesson)) return NextResponse.json({ error: "No existe esa lección" }, { status: 404 });
+    await updateLesson(course.id, body.lesson, {
+      recorded: typeof body.recorded === "boolean" ? body.recorded : undefined,
+      titleIdx: Number.isInteger(body.titleIdx) ? body.titleIdx : undefined,
+      hookIdx: Number.isInteger(body.hookIdx) ? body.hookIdx : undefined,
+      last: body.last === true,
+    });
+    return NextResponse.json(await getProgress(course.id));
+  }
   const c = await updateCourse(body.id, { title: clip(body.title, 120), subtitle: clip(body.subtitle, 300) });
   return c ? NextResponse.json(c) : NextResponse.json({ error: "No existe ese curso" }, { status: 404 });
 }
@@ -111,6 +166,9 @@ export async function PATCH(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id");
   if (!id) return NextResponse.json({ error: "Falta id" }, { status: 400 });
-  await deleteCourse(id);
+  if (await getCourse(id)) {
+    await deleteCourse(id);
+    await deletePacks(id);
+  }
   return NextResponse.json({ ok: true });
 }

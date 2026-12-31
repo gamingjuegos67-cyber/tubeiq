@@ -4,8 +4,11 @@ import Icon from "@/components/Icon";
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import CopyButton from "@/components/CopyButton";
+import CourseLesson, { lessonState, StateBadge, type LessonState } from "@/components/CourseLesson";
+import { buildMarkdown } from "@/components/PackResult";
 import { whenLabel } from "@/components/PlanButtons";
 import type { Course, CourseGoal, CourseLevel, Lesson } from "@/lib/course";
+import type { CourseProgress, LessonKey, LessonPack } from "@/lib/course-packs";
 
 // Crear curso: pones el tema y te entrega un curso listo para YouTube, con
 // la estructura de las academias profesionales: promesa, «Lo que
@@ -13,6 +16,22 @@ import type { Course, CourseGoal, CourseLevel, Lesson } from "@/lib/course";
 // proyecto final, cuestionario, descripción, tráiler y plan de publicación.
 
 const VOICE_KEY = "tubeiq:voice";
+/** último curso abierto, para volver a él al entrar desde el menú */
+const LAST_COURSE = "tubeiq:course";
+
+const lessonList = (c: Course) =>
+  c.modules.flatMap((m, i) => m.lessons.map((l, j) => ({ key: `${i}-${j}`, num: `${i + 1}.${j + 1}`, lesson: l, module: m })));
+
+async function api<T>(init: { method: "POST" | "PATCH"; body: Record<string, unknown> }): Promise<T> {
+  const res = await fetch("/api/course", {
+    method: init.method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(init.body),
+  });
+  const j = await res.json();
+  if (!res.ok) throw new Error(j.error ?? "No se pudo completar");
+  return j;
+}
 
 const DURATIONS = [
   { v: 45, label: "Minicurso · ~45 min" },
@@ -68,16 +87,45 @@ export default function CoursePage({ searchParams }: { searchParams: Promise<Rec
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const [planMsg, setPlanMsg] = useState("");
+  const [progress, setProgress] = useState<CourseProgress | null>(null);
+  const [lessonKey, setLessonKey] = useState<LessonKey | null>(null);
+  const [lessonError, setLessonError] = useState("");
+
+  const courseId = course?.id;
+  const running = Boolean(progress?.job?.running);
+
+  // mientras se crean lecciones en segundo plano, se consulta el avance
+  useEffect(() => {
+    if (!courseId || !running) return;
+    let live = true;
+    const t = setInterval(() => {
+      fetch(`/api/course?id=${encodeURIComponent(courseId)}&view=progress`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((p) => live && p && setProgress(p))
+        .catch(() => {});
+    }, 3000);
+    return () => {
+      live = false;
+      clearInterval(t);
+    };
+  }, [courseId, running]);
 
   useEffect(() => {
     fetch("/api/course")
       .then((r) => r.json())
       .then((j) => setSaved(j.courses ?? []))
       .catch(() => {});
-    if (initialId) {
-      fetch(`/api/course?id=${encodeURIComponent(initialId)}`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((c) => c && setCourse(c))
+    const id = initialId || localStorage.getItem(LAST_COURSE);
+    if (id) {
+      loadCourse(id)
+        .then((r) => {
+          if (!r) return;
+          setCourse(r.course);
+          setProgress(r.progress);
+          // se vuelve a la lección por la que ibas
+          setLessonKey(r.progress.last);
+          localStorage.setItem(LAST_COURSE, id);
+        })
         .catch(() => {});
     }
   }, [initialId]);
@@ -103,6 +151,9 @@ export default function CoursePage({ searchParams }: { searchParams: Promise<Rec
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "No se pudo crear el curso");
       setCourse(j);
+      setProgress(null);
+      setLessonKey(null);
+      localStorage.setItem(LAST_COURSE, j.id);
       setSaved((s) => [{ id: j.id, title: j.title, createdAt: j.createdAt, lessonCount: j.lessonCount, totalMinutes: j.totalMinutes }, ...s]);
       window.history.replaceState(null, "", `/course?id=${j.id}`);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -114,15 +165,20 @@ export default function CoursePage({ searchParams }: { searchParams: Promise<Rec
   }
 
   async function open(id: string) {
-    const res = await fetch(`/api/course?id=${encodeURIComponent(id)}`);
-    if (!res.ok) return;
-    setCourse(await res.json());
+    const r = await loadCourse(id).catch(() => null);
+    if (!r) return setError("No se pudo abrir el curso. Inténtalo de nuevo.");
+    setError("");
+    setCourse(r.course);
+    setProgress(r.progress);
+    setLessonKey(r.progress.last);
+    setLessonError("");
     setPlanMsg("");
+    localStorage.setItem(LAST_COURSE, id);
     window.history.replaceState(null, "", `/course?id=${id}`);
   }
 
   async function remove(id: string) {
-    if (!window.confirm("¿Borrar este curso guardado?")) return;
+    if (!window.confirm("¿Borrar este curso guardado y todas sus lecciones creadas? No se puede deshacer.")) return;
     await fetch(`/api/course?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     setSaved((s) => s.filter((x) => x.id !== id));
     if (course?.id === id) setCourse(null);
@@ -156,6 +212,75 @@ export default function CoursePage({ searchParams }: { searchParams: Promise<Rec
       const old = { title: course.title, subtitle: course.subtitle };
       setCourse({ ...course, title, subtitle, altTitles: course.altTitles.map((t) => (t.title === title ? old : t)) });
     }
+  }
+
+  // Sin `keys`: todas las lecciones que faltan.
+  async function createLessons(keys?: LessonKey[], rewrite = false) {
+    if (!course) return;
+    setLessonError("");
+    try {
+      const voice = localStorage.getItem(VOICE_KEY) ?? "";
+      setProgress(await api<CourseProgress>({ method: "POST", body: { action: "lessons", id: course.id, keys, rewrite, voice } }));
+    } catch (e) {
+      setLessonError((e as Error).message);
+    }
+  }
+
+  async function stopLessons() {
+    if (!course) return;
+    try {
+      setProgress(await api<CourseProgress>({ method: "POST", body: { action: "stop", id: course.id } }));
+    } catch (e) {
+      setLessonError((e as Error).message);
+    }
+  }
+
+  async function patchLesson(key: LessonKey, patch: { recorded?: boolean; titleIdx?: number; hookIdx?: number; last?: boolean }) {
+    if (!course) return;
+    try {
+      setProgress(await api<CourseProgress>({ method: "PATCH", body: { id: course.id, lesson: key, ...patch } }));
+    } catch (e) {
+      setLessonError((e as Error).message);
+    }
+  }
+
+  async function openLesson(key: LessonKey, create = false) {
+    setLessonKey(key);
+    window.scrollTo({ top: 0 });
+    // en orden: así el avance que queda en pantalla es siempre el más nuevo
+    if (create) await createLessons([key]);
+    await patchLesson(key, { last: true });
+  }
+
+  const lessons = course ? lessonList(course) : [];
+  const pos = lessons.findIndex((l) => l.key === lessonKey);
+  const current = lessons[pos];
+  const following = lessons[pos + 1];
+  const jobError = lessonError || (!running && progress?.job?.error) || "";
+
+  if (course && current) {
+    return (
+      <div className="mx-auto max-w-6xl">
+        <CourseLesson
+          key={`${course.id}:${current.key}`}
+          course={course}
+          lessonKey={current.key}
+          num={current.num}
+          lesson={current.lesson}
+          moduleTitle={current.module.title}
+          progress={progress}
+          error={jobError}
+          next={following ? { key: following.key, num: following.num, title: following.lesson.title } : null}
+          onCreate={(k, rewrite) => createLessons([k], rewrite)}
+          onOpen={openLesson}
+          onBack={() => {
+            setLessonKey(null);
+            window.scrollTo({ top: 0 });
+          }}
+          onPatch={patchLesson}
+        />
+      </div>
+    );
   }
 
   return (
@@ -235,8 +360,132 @@ export default function CoursePage({ searchParams }: { searchParams: Promise<Rec
         )}
       </section>
 
-      {course && <CourseView course={course} plan={plan} planMsg={planMsg} pickTitle={pickTitle} />}
+      {course && (
+        <CourseView
+          key={course.id}
+          course={course}
+          plan={plan}
+          planMsg={planMsg}
+          pickTitle={pickTitle}
+          progress={progress}
+          error={jobError}
+          createLessons={createLessons}
+          stopLessons={stopLessons}
+          openLesson={openLesson}
+        />
+      )}
     </div>
+  );
+}
+
+async function loadCourse(id: string): Promise<{ course: Course; progress: CourseProgress } | null> {
+  const url = `/api/course?id=${encodeURIComponent(id)}`;
+  const [c, p] = await Promise.all([fetch(url), fetch(`${url}&view=progress`)]);
+  return c.ok && p.ok ? { course: await c.json(), progress: await p.json() } : null;
+}
+
+/** Crear todas las lecciones, con el avance y la pausa. */
+function LessonsPanel({
+  course: c,
+  progress,
+  error,
+  createLessons,
+  stopLessons,
+  openLesson,
+}: {
+  course: Course;
+  progress: CourseProgress | null;
+  error: string;
+  createLessons: (keys?: LessonKey[]) => void;
+  stopLessons: () => void;
+  openLesson: (key: LessonKey, create?: boolean) => void;
+}) {
+  const [downloadError, setDownloadError] = useState("");
+  const list = lessonList(c);
+  const created = list.filter((l) => progress?.created[l.key]).length;
+  const recorded = list.filter((l) => progress?.recorded.includes(l.key)).length;
+  const job = progress?.job;
+  const running = Boolean(job?.running);
+  const now = list.find((l) => l.key === job?.current);
+  const last = list.find((l) => l.key === progress?.last);
+  const missing = list.length - created;
+
+  async function download() {
+    setDownloadError("");
+    try {
+      const res = await fetch(`/api/course?id=${encodeURIComponent(c.id)}&view=packs`);
+      if (!res.ok) throw new Error();
+      const { packs } = (await res.json()) as { packs: Record<LessonKey, LessonPack> };
+      const parts = list.flatMap(({ key, num }) => {
+        const p = packs[key];
+        const title = p?.packaging.titles[p.titleIdx];
+        const hook = p?.packaging.hooks[p.hookIdx];
+        if (!p || !title || !hook) return [];
+        return [`# Lección ${num}\n\n${buildMarkdown({ idea: p.idea, format: "largo", title, hook, pack: p.packaging, scriptRes: p.script, seoRes: p.seo })}`];
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([parts.join("\n\n---\n\n")], { type: "text/markdown;charset=utf-8" }));
+      a.download = `lecciones-${c.title.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}.md`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch {
+      setDownloadError("No se pudieron descargar las lecciones. Inténtalo de nuevo.");
+    }
+  }
+
+  return (
+    <section className="card p-6">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h3 className="text-lg font-semibold text-white">Vídeos del curso</h3>
+          <p className="mt-0.5 text-sm text-ink-400" aria-live="polite">
+            {created} de {list.length} creadas · {recorded} grabadas
+            {running && now ? ` · creando la ${now.num}${job!.queue.length ? `, faltan ${job!.queue.length} más` : ""}` : ""}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {last && (
+            <button onClick={() => openLesson(last.key)} className="rounded-lg border border-ink-700 px-4 py-2 text-sm text-ink-200 hover:border-brand-500">
+              Seguir en la {last.num}
+            </button>
+          )}
+          {created > 0 && (
+            <button onClick={download} className="rounded-lg border border-ink-700 px-4 py-2 text-sm text-ink-200 hover:border-brand-500">
+              <Icon name="download" /> Descargar lecciones
+            </button>
+          )}
+          {running && job!.queue.length > 0 ? (
+            <button onClick={stopLessons} className="rounded-lg border border-ink-700 px-4 py-2 text-sm text-ink-200 hover:border-rose-400">
+              Parar al terminar esta
+            </button>
+          ) : (
+            missing > 0 && (
+              <button
+                onClick={() => {
+                  const text = `Se crearán ${missing} lecciones, una detrás de otra (1-2 minutos cada una). Gasta el límite de la IA que tienes elegida; si se agota, se para y sigues después. ¿Empezar?`;
+                  if (window.confirm(text)) createLessons();
+                }}
+                className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500"
+              >
+                {created ? `Crear las ${missing} que faltan` : "Crear todo el curso"}
+              </button>
+            )
+          )}
+        </div>
+      </div>
+      <div
+        className="mt-4 h-1.5 overflow-hidden rounded-full bg-ink-800"
+        role="progressbar"
+        aria-label="Lecciones creadas"
+        aria-valuemin={0}
+        aria-valuemax={list.length}
+        aria-valuenow={created}
+      >
+        <div className="h-full rounded-full bg-brand-500" style={{ width: `${(created / list.length) * 100}%` }} />
+      </div>
+      {running && <p className="mt-3 text-xs text-ink-500">Puedes salir de esta página: sigue mientras TubeIQ esté abierto en el PC.</p>}
+      {(error || downloadError) && <p role="alert" className="mt-3 text-sm text-rose-400">{error || downloadError}</p>}
+    </section>
   );
 }
 
@@ -245,17 +494,25 @@ function CourseView({
   plan,
   planMsg,
   pickTitle,
+  progress,
+  error,
+  createLessons,
+  stopLessons,
+  openLesson,
 }: {
   course: Course;
   plan: (lessons?: { module: number; lesson: number }[]) => void;
   planMsg: string;
   pickTitle: (title: string, subtitle: string) => void;
+  progress: CourseProgress | null;
+  error: string;
+  createLessons: (keys?: LessonKey[]) => void;
+  stopLessons: () => void;
+  openLesson: (key: LessonKey, create?: boolean) => void;
 }) {
   const [openMod, setOpenMod] = useState<number | null>(0);
   const [showAnswers, setShowAnswers] = useState(false);
   const md = toMarkdown(c);
-  // número de la primera lección de cada módulo (para «lección 7 del curso»)
-  const offsets = c.modules.map((_, i) => c.modules.slice(0, i).reduce((k, m) => k + m.lessons.length, 0));
 
   return (
     <div className="space-y-6">
@@ -311,6 +568,15 @@ function CourseView({
         )}
       </section>
 
+      <LessonsPanel
+        course={c}
+        progress={progress}
+        error={error}
+        createLessons={createLessons}
+        stopLessons={stopLessons}
+        openLesson={openLesson}
+      />
+
       {/* Lo que aprenderás */}
       <Card title="Lo que aprenderás" hint="Al terminar el curso podrás…">
         <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -348,7 +614,6 @@ function CourseView({
       <Card title="Temario" hint={`${c.modules.length} módulos · ${c.lessonCount} lecciones · ${hm(c.totalMinutes)}. Cada módulo sigue concepto → demo → práctica y acaba con un punto de control.`}>
         <div className="space-y-3">
           {c.modules.map((m, i) => {
-            const first = offsets[i];
             const open = openMod === i;
             return (
               <div key={i} className="rounded-xl border border-ink-800 bg-ink-950/50">
@@ -369,9 +634,10 @@ function CourseView({
                         key={j}
                         num={`${i + 1}.${j + 1}`}
                         lesson={l}
-                        course={c}
+                        state={lessonState(progress, `${i}-${j}`)}
+                        onOpen={() => openLesson(`${i}-${j}`)}
+                        onCreate={() => openLesson(`${i}-${j}`, true)}
                         onPlan={() => plan([{ module: i, lesson: j }])}
-                        index={first + j + 1}
                       />
                     ))}
                     <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-200"><Icon name="target" /> Punto de control: {m.checkpoint}</p>
@@ -461,16 +727,30 @@ function CourseView({
   );
 }
 
-function LessonRow({ num, lesson: l, course, onPlan, index }: { num: string; lesson: Lesson; course: Course; onPlan: () => void; index: number }) {
+function LessonRow({
+  num,
+  lesson: l,
+  state,
+  onOpen,
+  onCreate,
+  onPlan,
+}: {
+  num: string;
+  lesson: Lesson;
+  state: LessonState;
+  onOpen: () => void;
+  onCreate: () => void;
+  onPlan: () => void;
+}) {
   const [open, setOpen] = useState(false);
-  const idea = `${l.title} — ${l.objective} (lección ${index} del curso «${course.title}»)`;
   return (
     <div className="rounded-lg border border-ink-800 bg-ink-900/60">
       <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left">
         <span className="w-9 shrink-0 font-mono text-xs text-ink-500">{num}</span>
         <span className="flex-1 text-sm text-ink-100">{l.title}</span>
         <span className={`hidden rounded px-2 py-0.5 text-xs sm:inline ${KIND[l.kind]}`}>{l.kind}</span>
-        <span className="w-14 text-right text-xs text-ink-500">{l.minutes} min</span>
+        <span className="hidden w-14 text-right text-xs text-ink-500 sm:inline">{l.minutes} min</span>
+        <StateBadge state={state} />
       </button>
       {open && (
         <div className="space-y-2 border-t border-ink-800 px-3 py-3 text-sm">
@@ -484,12 +764,12 @@ function LessonRow({ num, lesson: l, course, onPlan, index }: { num: string; les
           {l.exercise && <p className="rounded bg-emerald-500/10 px-2 py-1.5 text-emerald-200"><Icon name="pencil" /> Ejercicio: {l.exercise}</p>}
           {l.searchTerm && <p className="text-xs text-ink-500">Responde a la búsqueda: «{l.searchTerm}»</p>}
           <div className="flex flex-wrap gap-2 pt-1">
-            <Link
-              href={`/pack?idea=${encodeURIComponent(idea)}${l.searchTerm ? `&keyword=${encodeURIComponent(l.searchTerm)}` : ""}`}
+            <button
+              onClick={state === "pendiente" ? onCreate : onOpen}
               className="rounded bg-brand-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-brand-500"
             >
-              <Icon name="video" /> Crear el vídeo de esta lección
-            </Link>
+              <Icon name="video" /> {state === "pendiente" ? "Crear completo" : "Abrir lección"}
+            </button>
             <button onClick={onPlan} className="rounded px-2.5 py-1 text-xs text-ink-300 hover:bg-ink-800"><Icon name="calendar" /> Programar esta lección</button>
           </div>
         </div>
