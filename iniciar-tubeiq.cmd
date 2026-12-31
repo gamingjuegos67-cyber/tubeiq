@@ -29,6 +29,12 @@ if not exist node_modules (
 rem Abre el navegador cuando el servidor ya este listo
 start "" /min cmd /c "timeout /t 8 /nobreak >nul & start http://localhost:3001"
 
+rem Direccion de este PC en la red, para abrirlo desde el telefono
+set "TUBEIQ_IP="
+for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "(Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway } | Select-Object -First 1).IPv4Address.IPAddress"`) do set "TUBEIQ_IP=%%i"
+
 echo TubeIQ arrancando en http://localhost:3001  (no cierres esta ventana)
+if defined TUBEIQ_IP echo En tu telefono, con la misma WiFi: http://%TUBEIQ_IP%:3001
+echo.
 call npx next dev -p 3001
 pause

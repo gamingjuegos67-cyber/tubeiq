@@ -27,7 +27,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   if (!aiConfigured()) {
     return NextResponse.json(
-      { error: "Añade GEMINI_API_KEY en .env.local y reinicia la app." },
+      { error: "Elige Claude en el menú o añade GEMINI_API_KEY en .env.local y reinicia la app." },
       { status: 400 }
     );
   }

@@ -150,7 +150,7 @@ export default function VideoModal({ video: v, onClose }: { video: NicheVideo; o
           />
         </div>
         <p className="mt-2 text-xs text-ink-600">
-          El remix usa Gemini. «Títulos similares» es una búsqueda de YouTube (~100 unidades de cuota).
+          El remix usa la IA elegida en el menú. «Títulos similares» es una búsqueda de YouTube (~100 unidades de cuota).
         </p>
 
         {error && <p className="mt-3 text-sm text-rose-400">{error}</p>}

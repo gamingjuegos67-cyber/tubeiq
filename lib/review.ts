@@ -344,7 +344,7 @@ async function reviewOne(
       aiError = (err as Error).message;
     }
   } else {
-    aiError = "Añade GEMINI_API_KEY en .env.local para recibir títulos, miniatura y descripción sugeridos.";
+    aiError = "Elige Claude en el menú o añade GEMINI_API_KEY en .env.local para recibir títulos, miniatura y descripción sugeridos.";
   }
 
   return {

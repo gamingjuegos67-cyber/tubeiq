@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (body.action !== "create") return NextResponse.json({ error: "Acción desconocida" }, { status: 400 });
-  if (!aiConfigured()) return NextResponse.json({ error: "Añade GEMINI_API_KEY en .env.local y reinicia la app." }, { status: 400 });
+  if (!aiConfigured()) return NextResponse.json({ error: "Elige Claude en el menú o añade GEMINI_API_KEY en .env.local y reinicia la app." }, { status: 400 });
   const topic = clip(body.topic, 200);
   if (!topic) return NextResponse.json({ error: "Escribe el tema del curso" }, { status: 400 });
   const level: CourseLevel = body.level === "intermedio" || body.level === "avanzado" ? body.level : "principiante";

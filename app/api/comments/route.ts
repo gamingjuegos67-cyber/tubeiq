@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => ({}))) as Body;
 
   if (body.action === "draft") {
-    if (!aiConfigured()) return NextResponse.json({ error: "Añade GEMINI_API_KEY en .env.local" }, { status: 400 });
+    if (!aiConfigured()) return NextResponse.json({ error: "Elige Claude en el menú o añade GEMINI_API_KEY en .env.local" }, { status: 400 });
     const list = (Array.isArray(body.comments) ? body.comments : [])
       .filter((c) => c && ID.test(c.id) && typeof c.text === "string")
       .slice(0, 15)

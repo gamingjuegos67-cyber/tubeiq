@@ -2,6 +2,23 @@
 
 import { useState } from "react";
 
+/** El portapapeles moderno solo existe en https y localhost; desde el teléfono
+ *  por la red local (http) se copia con el método clásico. */
+function copy(text: string) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text);
+    return;
+  }
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.append(area);
+  area.select();
+  document.execCommand("copy");
+  area.remove();
+}
+
 export default function CopyButton({
   text,
   label = "Copiar",
@@ -16,7 +33,7 @@ export default function CopyButton({
     <button
       type="button"
       onClick={() => {
-        navigator.clipboard.writeText(text);
+        copy(text);
         setDone(true);
         setTimeout(() => setDone(false), 1500);
       }}

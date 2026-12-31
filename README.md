@@ -143,7 +143,7 @@ eliges. El vídeo sale siempre de tu catálogo (hasta 250 vídeos), nunca se
 inventa. Editas, envías una a una o en bloque, o ignoras el spam. Nada se
 publica sin que pulses «Enviar».
 
-### ✨ Asistente IA (Gemini, plan gratuito)
+### ✨ Asistente IA (Gemini o Claude)
 La IA recibe un resumen real de tu canal (atípicos, patrones, búsquedas,
 tráfico) y responde citando tus datos:
 - **Coach**: diagnóstico y 5 acciones ordenadas por impacto, con el dato que
@@ -284,6 +284,20 @@ Si un modelo está saturado o agotas su cupo, TubeIQ prueba con el otro
 automáticamente. Puedes cambiarlos con `GEMINI_MODEL` y
 `GEMINI_FAST_MODEL`.
 
+#### Usar Claude sin clave de API
+
+En el menú, abajo, el botón **Modelo de IA** cambia toda la app entre Gemini y
+Claude. Claude funciona a través de [Claude Code](https://code.claude.com/docs)
+instalado en tu PC, con tu propia cuenta de Claude: instálalo, escribe `claude`
+en una terminal e inicia sesión. TubeIQ no ve ni guarda tus credenciales.
+
+- El uso sale de tu cuenta de Claude. Si llegas al límite, TubeIQ te avisa y
+  puedes volver a Gemini; no cambia solo.
+- Es para uso personal en tu PC. Si ofreces la app a otras personas, Anthropic
+  pide usar claves de API.
+- Opcional en `.env.local`: `CLAUDE_MODEL` (por defecto `sonnet`) y
+  `CLAUDE_PATH` si Claude Code está en otra carpeta.
+
 > En el plan gratuito, Google puede usar lo que se envía (títulos y
 > estadísticas de tu canal) para mejorar sus productos.
 
@@ -393,7 +407,9 @@ lib/
   keyword-ideas.ts         # Autocompletado de YouTube
   niche.ts                 # Competencia y vídeos atípicos de un tema
   competitors.ts           # Competidores e historial diario
-  ai.ts                    # Cliente de Gemini
+  ai.ts                    # Cliente de IA (Gemini o Claude, según el menú)
+  ai-provider.ts           # Modelo elegido (data/ai-provider.json)
+  claude-code.ts           # Claude a través de Claude Code, sin API
   ai-context.ts            # Resumen del canal para la IA
   ai-tasks.ts              # Coach, ideas, títulos y descripción
   pack.ts                  # Pack completo: ideas, empaquetado, guion, SEO, remix

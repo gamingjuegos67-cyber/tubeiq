@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import Icon, { type IconName } from "@/components/Icon";
+import ModelSwitch from "@/components/ModelSwitch";
 
 const NAV: { title?: string; items: { href: string; label: string; icon: IconName }[] }[] = [
   {
@@ -116,6 +117,7 @@ export default function Sidebar() {
             </div>
           ))}
         </nav>
+        <ModelSwitch />
       </aside>
     </>
   );

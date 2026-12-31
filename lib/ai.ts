@@ -1,6 +1,11 @@
-// Cliente de IA. Ahora usa Gemini (Google AI Studio, plan gratuito) con
-// respuestas en JSON validadas por un esquema. Para usar otro proveedor
-// basta con añadir otra implementación de generateJSON.
+// Cliente de IA con respuestas en JSON validadas por un esquema. Usa Gemini
+// (Google AI Studio, plan gratuito) o Claude (Claude Code en este PC, sin API),
+// según lo elegido en el menú.
+import { getProvider } from "./ai-provider";
+import { AiError, type Schema } from "./ai-types";
+import { callClaude } from "./claude-code";
+
+export { AiError, type Schema };
 
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 
@@ -12,31 +17,9 @@ const MODELS: Record<AiQuality, string> = {
   fast: process.env.GEMINI_FAST_MODEL || "gemini-flash-lite-latest",
 };
 
-export class AiError extends Error {
-  constructor(
-    message: string,
-    public status = 502
-  ) {
-    super(message);
-  }
-}
-
 export function aiConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY?.trim());
+  return getProvider() === "claude" || Boolean(process.env.GEMINI_API_KEY?.trim());
 }
-
-/** Esquema en el formato de Gemini (subconjunto de OpenAPI). */
-export type Schema =
-  | { type: "STRING"; enum?: string[]; description?: string }
-  | { type: "INTEGER" | "NUMBER" | "BOOLEAN"; description?: string }
-  | { type: "ARRAY"; items: Schema; description?: string }
-  | {
-      type: "OBJECT";
-      properties: Record<string, Schema>;
-      required?: string[];
-      propertyOrdering?: string[];
-      description?: string;
-    };
 
 interface GeminiResponse {
   candidates?: {
@@ -128,8 +111,10 @@ export async function generateJSON<T>(opts: {
   /** espera máxima del primer modelo; si no responde, se pasa al otro */
   timeoutMs?: number;
 }): Promise<{ data: T; model: string }> {
+  // sin pasar a Gemini si falla: se respeta el modelo elegido
+  if (getProvider() === "claude") return callClaude<T>(opts.system, opts.prompt, opts.schema);
   if (!aiConfigured()) {
-    throw new AiError("Añade GEMINI_API_KEY en .env.local y reinicia la app.", 400);
+    throw new AiError("Elige Claude en el menú o añade GEMINI_API_KEY en .env.local y reinicia la app.", 400);
   }
   const quality = opts.quality ?? "best";
   const other: AiQuality = quality === "best" ? "fast" : "best";

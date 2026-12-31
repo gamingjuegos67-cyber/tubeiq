@@ -30,7 +30,7 @@ const clip = (s: unknown, n: number) => (typeof s === "string" ? s.trim().slice(
 
 export async function POST(request: NextRequest) {
   if (!aiConfigured()) {
-    return NextResponse.json({ error: "Añade GEMINI_API_KEY en .env.local y reinicia la app." }, { status: 400 });
+    return NextResponse.json({ error: "Elige Claude en el menú o añade GEMINI_API_KEY en .env.local y reinicia la app." }, { status: 400 });
   }
   const body = (await request.json().catch(() => ({}))) as Body;
 

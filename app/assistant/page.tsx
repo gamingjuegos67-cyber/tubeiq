@@ -39,7 +39,7 @@ export default function AssistantPage() {
       <header>
         <h1 className="text-4xl font-semibold tracking-[-0.035em] text-white">Asistente IA</h1>
         <p className="mt-1 text-sm text-ink-400">
-          Sugerencias escritas por IA (Gemini) a partir de los datos reales de tu canal: tus
+          Sugerencias escritas por IA a partir de los datos reales de tu canal: tus
           vídeos atípicos, los patrones de título que te funcionan y las búsquedas que te traen
           vistas.
         </p>
@@ -75,9 +75,9 @@ export default function AssistantPage() {
       </div>
 
       <p className="text-xs text-ink-600">
-        La IA puede equivocarse: revisa cada sugerencia antes de publicar. En el plan gratuito de
-        Gemini, Google puede usar lo que se envía (títulos y estadísticas de tu canal) para mejorar
-        sus productos.
+        La IA puede equivocarse: revisa cada sugerencia antes de publicar. Con Gemini
+        gratis, Google puede usar lo que se envía (títulos y estadísticas de tu canal) para mejorar
+        sus productos. Con Claude se aplican los ajustes de privacidad de tu cuenta de Claude.
       </p>
     </div>
   );
