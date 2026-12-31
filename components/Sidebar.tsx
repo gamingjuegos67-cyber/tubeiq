@@ -62,6 +62,7 @@ function Logo() {
 export default function Sidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  if (pathname === "/login") return null;
 
   return (
     <>

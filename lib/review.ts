@@ -1,5 +1,3 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { generateJSON, aiConfigured, type Schema } from "./ai";
 import { getChannelContext } from "./ai-context";
 import { SYSTEM, obj, str, withContext } from "./ai-tasks";
@@ -17,6 +15,7 @@ import {
   type TrafficSource,
 } from "./youtube-analytics";
 import { getVideoReach, syncReach, type ReachStatus, type VideoReach } from "./youtube-reporting";
+import { readData, writeData } from "./store";
 
 // Revisión de 48-72 h: cada vídeo nuevo se compara con cómo arrancaron tus
 // últimos vídeos del mismo tipo (vistas, % visto, retención a los 30 s y CTR
@@ -24,7 +23,6 @@ import { getVideoReach, syncReach, type ReachStatus, type VideoReach } from "./y
 // etiquetas. Nada se cambia en YouTube hasta que pulsas «Aplicar».
 // Las revisiones se guardan en data/reviews.json.
 
-const FILE = path.join(process.cwd(), "data", "reviews.json");
 const MIN_HOURS = 48;
 /** margen por si un día no abres TubeIQ: hasta 4 días sigue entrando */
 const MAX_HOURS = 96;
@@ -100,17 +98,12 @@ interface Store {
 }
 
 async function load(): Promise<Store> {
-  try {
-    const s = JSON.parse(await readFile(FILE, "utf8")) as Store;
-    return { reviews: s.reviews ?? {}, baselines: s.baselines ?? {} };
-  } catch {
-    return { reviews: {}, baselines: {} };
-  }
+  const s = await readData<Partial<Store>>("reviews");
+  return { reviews: s?.reviews ?? {}, baselines: s?.baselines ?? {} };
 }
 
 async function save(s: Store) {
-  await mkdir(path.dirname(FILE), { recursive: true });
-  await writeFile(FILE, JSON.stringify(s, null, 2), "utf8");
+  await writeData("reviews", s);
 }
 
 const hoursSince = (iso: string) => (Date.now() - Date.parse(iso)) / 3600000;

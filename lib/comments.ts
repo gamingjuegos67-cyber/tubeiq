@@ -1,11 +1,10 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { generateJSON, type Schema } from "./ai";
 import { obj, str } from "./ai-tasks";
 import { getChannelVideos, type ChannelVideo } from "./channel-videos";
 import { getAccessToken } from "./google-auth";
 import { titleWords } from "./title-features";
 import { yt } from "./youtube";
+import { readData, writeData } from "./store";
 
 // Bandeja de comentarios: los comentarios de tus vídeos que aún no has
 // respondido, respuestas sugeridas por la IA (con enlace a otro vídeo tuyo
@@ -45,25 +44,18 @@ export interface Draft {
   best: number;
 }
 
-const STATE = path.join(process.cwd(), "data", "comments.json");
-
 interface State {
   sent: Record<string, { at: string; text: string }>;
   ignored: string[];
 }
 
 async function loadState(): Promise<State> {
-  try {
-    const s = JSON.parse(await readFile(STATE, "utf8")) as Partial<State>;
-    return { sent: s.sent ?? {}, ignored: s.ignored ?? [] };
-  } catch {
-    return { sent: {}, ignored: [] };
-  }
+  const s = await readData<Partial<State>>("comments");
+  return { sent: s?.sent ?? {}, ignored: s?.ignored ?? [] };
 }
 
 async function saveState(s: State) {
-  await mkdir(path.dirname(STATE), { recursive: true });
-  await writeFile(STATE, JSON.stringify(s, null, 2), "utf8");
+  await writeData("comments", s);
 }
 
 export async function ignoreComment(id: string) {

@@ -1,5 +1,3 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { AiError, generateJSON, type AiImage, type Schema } from "./ai";
 import { titleFit, type ChannelContext } from "./ai-context";
 import { obj, str, SYSTEM, withContext } from "./ai-tasks";
@@ -10,6 +8,7 @@ import { suggest } from "./keyword-ideas";
 import { COPY_THRESHOLD, similarity, type ThumbConcept } from "./pack";
 import { lintTitle, type TitleLint } from "./title-lint";
 import { yt } from "./youtube";
+import { readData, writeData } from "./store";
 
 // Por qué funcionó un vídeo de otro canal y cómo llevarlo al tuyo. La IA ve
 // el título, la miniatura, la descripción, los comentarios más valorados y
@@ -52,15 +51,10 @@ type AiResult = Pick<
   "summary" | "reasons" | "thumbnailRead" | "audience" | "fit" | "adapt" | "format" | "minutes" | "thumbnails" | "structure" | "idea"
 > & { titles: { title: string; thumb: string; why: string }[]; hooks: string[]; keywords: string[] };
 
-const FILE = path.join(process.cwd(), "data", "video-analyses.json");
 const MAX_SAVED = 100;
 
 async function load(): Promise<VideoAnalysis[]> {
-  try {
-    return JSON.parse(await readFile(FILE, "utf8")) as VideoAnalysis[];
-  } catch {
-    return [];
-  }
+  return (await readData<VideoAnalysis[]>("video-analyses")) ?? [];
 }
 
 export async function savedAnalysis(id: string) {
@@ -212,7 +206,6 @@ Nunca inventes cifras ni resultados: donde haga falta un dato del creador escrib
     keywords,
   };
   const saved = (await load()).filter((a) => a.id !== id);
-  await mkdir(path.dirname(FILE), { recursive: true });
-  await writeFile(FILE, JSON.stringify([analysis, ...saved].slice(0, MAX_SAVED)), "utf8");
+  await writeData("video-analyses", [analysis, ...saved].slice(0, MAX_SAVED));
   return analysis;
 }

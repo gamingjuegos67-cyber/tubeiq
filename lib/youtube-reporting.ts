@@ -1,5 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { readData, writeData } from "./store";
 
 // YouTube Reporting API: la única API oficial que da impresiones y CTR de la
 // miniatura (informe "channel_reach_basic_a1"). No responde al momento como
@@ -11,7 +10,6 @@ import path from "node:path";
 
 const API = "https://youtubereporting.googleapis.com/v1";
 const REPORT_TYPE = "channel_reach_basic_a1";
-const FILE = path.join(process.cwd(), "data", "reach.json");
 
 export interface ReachDay {
   impressions: number;
@@ -43,17 +41,12 @@ export interface ReachStatus {
 }
 
 async function load(): Promise<ReachStore> {
-  try {
-    const s = JSON.parse(await readFile(FILE, "utf8")) as ReachStore;
-    return { done: s.done ?? [], videos: s.videos ?? {}, jobId: s.jobId, jobCreatedAt: s.jobCreatedAt };
-  } catch {
-    return { done: [], videos: {} };
-  }
+  const s = await readData<Partial<ReachStore>>("reach");
+  return { done: s?.done ?? [], videos: s?.videos ?? {}, jobId: s?.jobId, jobCreatedAt: s?.jobCreatedAt };
 }
 
 async function save(s: ReachStore) {
-  await mkdir(path.dirname(FILE), { recursive: true });
-  await writeFile(FILE, JSON.stringify(s), "utf8");
+  await writeData("reach", s);
 }
 
 async function api<T>(token: string, url: string, init?: RequestInit): Promise<T> {

@@ -1,9 +1,8 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { generateJSON, type Schema } from "./ai";
 import type { ChannelContext } from "./ai-context";
 import { obj, str, SYSTEM, withContext } from "./ai-tasks";
 import { suggest } from "./keyword-ideas";
+import { readData, writeData } from "./store";
 
 // Creador de cursos para YouTube. Estructura inspirada en las academias
 // profesionales (Claude Academy y similares): promesa en una frase, línea
@@ -77,19 +76,12 @@ export interface Course {
   model: string;
 }
 
-const STORE = path.join(process.cwd(), "data", "courses.json");
-
 async function load(): Promise<Course[]> {
-  try {
-    return JSON.parse(await readFile(STORE, "utf8")) as Course[];
-  } catch {
-    return [];
-  }
+  return (await readData<Course[]>("courses")) ?? [];
 }
 
 async function save(list: Course[]) {
-  await mkdir(path.dirname(STORE), { recursive: true });
-  await writeFile(STORE, JSON.stringify(list, null, 2), "utf8");
+  await writeData("courses", list);
 }
 
 export async function listCourses() {

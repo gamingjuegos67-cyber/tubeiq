@@ -10,6 +10,7 @@ export async function GET(request: NextRequest) {
   const response = NextResponse.redirect(buildAuthUrl(request.nextUrl.origin, state));
   response.cookies.set(STATE_COOKIE, state, {
     httpOnly: true,
+    secure: request.nextUrl.protocol === "https:",
     sameSite: "lax",
     path: "/",
     maxAge: 600,
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
   // ?next=/ruta: vuelve ahí al terminar (solo rutas internas)
   const next = request.nextUrl.searchParams.get("next");
   if (next && next.startsWith("/") && !next.startsWith("//")) {
-    response.cookies.set(NEXT_COOKIE, next, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 600 });
+    response.cookies.set(NEXT_COOKIE, next, { httpOnly: true, secure: request.nextUrl.protocol === "https:", sameSite: "lax", path: "/", maxAge: 600 });
   }
   return response;
 }

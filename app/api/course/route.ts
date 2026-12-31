@@ -1,8 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { AiError, aiConfigured } from "@/lib/ai";
 import { getChannelContext } from "@/lib/ai-context";
 import { createCourse, deleteCourse, getCourse, listCourses, updateCourse, type CourseGoal, type CourseLevel } from "@/lib/course";
-import { deletePacks, enqueue, getAllPacks, getLessonPack, getProgress, lessonAt, lessonKeys, stop, updateLesson } from "@/lib/course-packs";
+import { deletePacks, enqueue, getAllPacks, getLessonPack, getProgress, lessonAt, lessonKeys, runQueue, stop, updateLesson } from "@/lib/course-packs";
 import { REFRESH_COOKIE } from "@/lib/google-auth";
 import { addItem } from "@/lib/planner";
 
@@ -20,7 +20,12 @@ export async function GET(request: NextRequest) {
     if (!c) return NextResponse.json({ error: "No existe ese curso" }, { status: 404 });
     const view = request.nextUrl.searchParams.get("view");
     const lesson = request.nextUrl.searchParams.get("lesson");
-    if (view === "progress") return NextResponse.json(await getProgress(c.id));
+    if (view === "progress") {
+      const progress = await getProgress(c.id);
+      // si hay lecciones esperando y nadie las está creando, se sigue aquí
+      if (progress.job?.running) after(() => runQueue(c.id, request.cookies.get(REFRESH_COOKIE)?.value));
+      return NextResponse.json(progress);
+    }
     if (view === "packs") return NextResponse.json({ packs: await getAllPacks(c.id) });
     if (lesson) {
       const pack = lessonAt(c, lesson) ? await getLessonPack(c.id, lesson) : null;
@@ -89,7 +94,7 @@ export async function POST(request: NextRequest) {
     const c = body.id ? await getCourse(body.id) : null;
     if (!c) return NextResponse.json({ error: "No existe ese curso" }, { status: 404 });
     if (body.action === "stop") {
-      stop(c.id);
+      await stop(c.id);
       return NextResponse.json(await getProgress(c.id));
     }
     if (!aiConfigured()) return NextResponse.json({ error: "Elige Claude en el menú o añade GEMINI_API_KEY en .env.local y reinicia la app." }, { status: 400 });
@@ -98,11 +103,11 @@ export async function POST(request: NextRequest) {
     const picked = Array.isArray(body.keys)
       ? body.keys.filter((k) => typeof k === "string" && lessonAt(c, k))
       : lessonKeys(c).filter((k) => !created[k]);
-    enqueue(c, picked.map((key) => ({ key, rewrite: body.rewrite === true })), {
+    await enqueue(c.id, picked.map((key) => ({ key, rewrite: body.rewrite === true })), {
       first: Array.isArray(body.keys),
       voice: clip(body.voice, 2000),
-      refreshToken: request.cookies.get(REFRESH_COOKIE)?.value,
     });
+    after(() => runQueue(c.id, request.cookies.get(REFRESH_COOKIE)?.value));
     return NextResponse.json(await getProgress(c.id));
   }
 

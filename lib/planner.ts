@@ -1,6 +1,5 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { getChannelVideos, type ChannelVideo } from "./channel-videos";
+import { readData, writeData } from "./store";
 
 // Planificador de contenido: ideas guardadas, vídeos en preparación y
 // vídeos programados. Se guarda en data/planner.json (local, fuera de git).
@@ -33,19 +32,12 @@ export interface Slot {
   basis: string;
 }
 
-const FILE = path.join(process.cwd(), "data", "planner.json");
-
 async function load(): Promise<PlanItem[]> {
-  try {
-    return (JSON.parse(await readFile(FILE, "utf8")) as { items: PlanItem[] }).items ?? [];
-  } catch {
-    return [];
-  }
+  return (await readData<{ items?: PlanItem[] }>("planner"))?.items ?? [];
 }
 
 async function save(items: PlanItem[]): Promise<void> {
-  await mkdir(path.dirname(FILE), { recursive: true });
-  await writeFile(FILE, JSON.stringify({ items }, null, 2), "utf8");
+  await writeData("planner", { items });
 }
 
 export const getPlan = load;

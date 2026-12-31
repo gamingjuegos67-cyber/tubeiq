@@ -1,9 +1,8 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { getChannelContext } from "./ai-context";
 import { coach } from "./ai-tasks";
 import { getCompetitorVideos, getCompetitors } from "./competitors";
 import { forYou } from "./foryou";
+import { readData, writeData } from "./store";
 
 // Informes programados ("Programadas"): se generan con la frecuencia que
 // elijas cada vez que abres TubeIQ y les toca. Se guardan en data/reports.json.
@@ -43,19 +42,12 @@ interface Task {
 
 type Store = Partial<Record<ReportId, Task>>;
 
-const FILE = path.join(process.cwd(), "data", "reports.json");
-
 export async function loadReports(): Promise<Store> {
-  try {
-    return JSON.parse(await readFile(FILE, "utf8")) as Store;
-  } catch {
-    return {};
-  }
+  return (await readData<Store>("reports")) ?? {};
 }
 
 async function saveReports(s: Store) {
-  await mkdir(path.dirname(FILE), { recursive: true });
-  await writeFile(FILE, JSON.stringify(s, null, 2), "utf8");
+  await writeData("reports", s);
 }
 
 export async function setFreq(id: ReportId, freq: Freq) {

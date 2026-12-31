@@ -27,6 +27,7 @@ export async function GET(request: NextRequest) {
     res.cookies.delete(NEXT_COOKIE);
     res.cookies.set(REFRESH_COOKIE, tokens.refresh_token, {
       httpOnly: true,
+      secure: request.nextUrl.protocol === "https:",
       sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 24 * 180,

@@ -103,6 +103,12 @@ export default function CourseLesson({
         </div>
         <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-white md:text-4xl">{lesson.title}</h1>
         <p className="mt-2 max-w-3xl text-sm text-ink-400">{lesson.objective}</p>
+        {pack?.basedOn && pack.basedOn.length > 0 && (
+          <p className="mt-2 text-xs text-ink-500">
+            Continúa {pack.basedOn.length === 1 ? "la lección" : "las lecciones"}{" "}
+            {pack.basedOn.map((k) => k.split("-").map((n) => Number(n) + 1).join(".")).join(", ")}: no repite lo ya explicado.
+          </p>
+        )}
       </header>
 
       {!pack && (

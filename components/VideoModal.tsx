@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import CopyButton from "@/components/CopyButton";
+import DownloadThumbnail from "@/components/DownloadThumbnail";
 import PlanButtons from "@/components/PlanButtons";
 import { formatDate, formatNumber, formatX } from "@/lib/format";
 import type { NicheResult, NicheVideo } from "@/lib/niche";
@@ -126,6 +127,11 @@ export default function VideoModal({ video: v, onClose }: { video: NicheVideo; o
         <h3 className="mt-6 text-sm font-semibold text-ink-300">Acciones rápidas</h3>
         <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
           <Action href={`https://www.youtube.com/watch?v=${v.id}`} label="Abrir en YouTube" />
+          <DownloadThumbnail
+            id={v.id}
+            title={v.title}
+            className="rounded-lg border border-ink-700 px-3 py-2 text-left text-sm text-ink-200 hover:border-brand-500 hover:bg-brand-500/10 disabled:opacity-50"
+          />
           <Action onClick={doRemix} disabled={busy !== ""} label={busy === "remix" ? "Haciendo remix…" : "Remix de título y miniatura"} />
           <Action onClick={doSimilar} disabled={busy !== ""} label={busy === "similar" ? "Buscando…" : "Títulos similares que posicionan"} />
           <Action

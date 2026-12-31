@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import CopyButton from "@/components/CopyButton";
+import DownloadThumbnail from "@/components/DownloadThumbnail";
 import PlanButtons from "@/components/PlanButtons";
 import ThumbnailMaker from "@/components/ThumbnailMaker";
 import { formatDate, formatNumber, formatX } from "@/lib/format";
@@ -136,9 +137,12 @@ export default function VideoAnalysis({ video, onClose }: { video: VideoRef; onC
               {v && ` · ${formatDate(v.publishedAt)} · ${mmss(v.durationSec)} · ${formatNumber(v.views)} vistas`}
               {v?.outlier != null && <span className="text-emerald-400"> · {formatX(v.outlier)} lo normal de su canal</span>}
             </p>
-            <a href={url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-brand-300 hover:underline">
-              Ver en YouTube ↗
-            </a>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <DownloadThumbnail id={video.id} title={video.title} />
+              <a href={url} target="_blank" rel="noreferrer" className="text-sm text-brand-300 hover:underline">
+                Ver en YouTube ↗
+              </a>
+            </div>
           </div>
           <button ref={close} onClick={onClose} className="rounded px-2 text-2xl leading-none text-ink-400 hover:text-white" aria-label="Cerrar">
             ×

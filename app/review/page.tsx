@@ -1,5 +1,6 @@
 "use client";
 
+import DownloadThumbnail from "@/components/DownloadThumbnail";
 import { useEffect, useState } from "react";
 import { formatDate, formatNumber } from "@/lib/format";
 import type { Current, Finding, Review } from "@/lib/review";
@@ -134,6 +135,9 @@ function ReviewCard({ review, onRerun }: { review: Review; onRerun: (id: string)
           <div className="mt-1 text-xs text-ink-500">
             {review.kind === "short" ? "Short" : "Vídeo largo"} · publicado el {formatDate(review.publishedAt)} · revisado a las{" "}
             {Math.round(m.hoursLive)} h
+          </div>
+          <div className="mt-2">
+            <DownloadThumbnail id={review.videoId} title={review.current.title} />
           </div>
         </div>
         <button onClick={() => onRerun(review.videoId)} className="self-start text-xs text-brand-300 hover:underline">

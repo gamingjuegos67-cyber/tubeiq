@@ -1,5 +1,6 @@
 "use client";
 
+import DownloadThumbnail from "@/components/DownloadThumbnail";
 import Icon from "@/components/Icon";
 import { useEffect, useMemo, useState } from "react";
 import OptimizerSuggestions from "@/components/OptimizerSuggestions";
@@ -183,7 +184,7 @@ export default function OptimizerPage() {
       {loadError && <p className="text-sm text-rose-400">{loadError}</p>}
 
       {loaded && (
-        <div className="flex items-center gap-4 card p-4">
+        <div className="flex flex-wrap items-center gap-4 card p-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={loaded.thumbnail} alt="" className="h-14 w-24 rounded object-cover" />
           <div className="min-w-0 flex-1">
@@ -193,6 +194,7 @@ export default function OptimizerPage() {
               {loaded.outlier != null && <> · {formatX(loaded.outlier)} tus vistas habituales</>}
             </p>
           </div>
+          <DownloadThumbnail id={loaded.id} title={loaded.title} />
           <a
             href={`https://studio.youtube.com/video/${loaded.id}/edit`}
             target="_blank"

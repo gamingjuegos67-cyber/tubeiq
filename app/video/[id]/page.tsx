@@ -1,6 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
+import DownloadThumbnail from "@/components/DownloadThumbnail";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -76,7 +77,8 @@ export default function VideoPage() {
             {formatNumber(video.views)} vistas
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <DownloadThumbnail id={video.id} title={video.title} />
           <Link
             href={`/optimizer?video=${video.id}`}
             className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-500"

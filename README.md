@@ -105,9 +105,12 @@ Después creas los vídeos sin salir del curso:
 - **Crear todo el curso** hace todas las que faltan, una detrás de otra. Se
   puede parar y seguir después; si se agota el límite de la IA, se para y
   conserva lo hecho.
+- Cada lección nueva **recuerda las anteriores** que ya están creadas: sigue
+  el mismo proyecto, no repite explicaciones y enlaza con lo que se hizo.
 - Cada lección muestra su estado (pendiente, creada o grabada) y al volver
   se abre por la que ibas. La creación sigue aunque salgas de la página,
-  mientras TubeIQ esté abierto en el PC.
+  mientras TubeIQ esté abierto en el PC. Si lo cierras a mitad, continúa al
+  volver a abrir el curso.
 
 También puedes **programar** las lecciones en el calendario, de una en una o
 todas a la vez. El curso se copia o se descarga en Markdown y queda guardado en «Mis
@@ -176,6 +179,9 @@ sus vídeos recientes que están funcionando (atípico y vistas por hora).
   estructura y búsquedas. Desde ahí creas el vídeo o lo programas. Analiza el
   título, la miniatura, la descripción, los comentarios y los números; no ve
   el vídeo por dentro.
+- **Descargar miniatura**: en la mejor calidad que tenga YouTube, aquí y en
+  los demás sitios donde se analiza un vídeo. Úsala como referencia: la
+  miniatura de otro canal es suya.
 - **Canales recomendados**: creadores de tu nicho, de Estados Unidos o en
   español, activos y con entre un tercio y diez veces tus suscriptores, con
   lo que puedes aprender de cada uno.
@@ -304,6 +310,11 @@ las respuestas a comentarios (de 30 a 60 s en las tareas largas) y
 Si un modelo está saturado o agotas su cupo, TubeIQ prueba con el otro
 automáticamente. Puedes cambiarlos con `GEMINI_MODEL` y
 `GEMINI_FAST_MODEL`.
+
+#### Usar TubeIQ desde el teléfono con el PC apagado
+
+Sigue la guía [Subir TubeIQ a Vercel](docs/vercel.md): contraseña, base de datos
+gratuita, traspaso de tus datos y actualizaciones automáticas.
 
 #### Usar Claude sin clave de API
 
@@ -438,6 +449,8 @@ lib/
   ai.ts                    # Cliente de IA (Gemini o Claude, según el menú)
   ai-provider.ts           # Modelo elegido (data/ai-provider.json)
   claude-code.ts           # Claude a través de Claude Code, sin API
+  store.ts                 # Guarda los datos en archivos o en Upstash Redis
+  session.ts               # Contraseña y sesión (se comprueba en proxy.ts)
   ai-context.ts            # Resumen del canal para la IA
   ai-tasks.ts              # Coach, ideas, títulos y descripción
   pack.ts                  # Pack completo: ideas, empaquetado, guion, SEO, remix

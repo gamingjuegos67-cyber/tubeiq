@@ -99,6 +99,12 @@ const BUSY = "Gemini está saturado ahora mismo (los servidores de Google tienen
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Espera máxima del primer modelo antes de pasar al otro. */
+const FIRST_TIMEOUT_MS = 60_000;
+/** Un modelo que se cuelga se deja descansar 5 minutos, para no esperar en cada petición. */
+const REST_MS = 5 * 60_000;
+const restUntil: Record<AiQuality, number> = { best: 0, fast: 0 };
+
 /**
  * Genera una respuesta JSON con el esquema dado. Si Google está saturado
  * (503) espera unos segundos y reintenta; luego prueba con el otro modelo.
@@ -118,8 +124,11 @@ export async function generateJSON<T>(opts: {
   if (!aiConfigured()) {
     throw new AiError("Elige Claude en el menú o añade GEMINI_API_KEY en .env.local y reinicia la app.", 400);
   }
-  const quality = opts.quality ?? "best";
-  const other: AiQuality = quality === "best" ? "fast" : "best";
+  const flip = (q: AiQuality): AiQuality => (q === "best" ? "fast" : "best");
+  const wanted = opts.quality ?? "best";
+  const swap = restUntil[wanted] > Date.now() && restUntil[flip(wanted)] <= Date.now();
+  const quality = swap ? flip(wanted) : wanted;
+  const other = flip(quality);
   // intentos: [modelo, espera antes de intentarlo]
   const plan: [AiQuality, number][] = [
     [quality, 0],
@@ -135,12 +144,13 @@ export async function generateJSON<T>(opts: {
     else if (wait) continue;
     const model = MODELS[q];
     try {
-      const timeout = q === quality ? opts.timeoutMs : undefined;
+      const timeout = q === quality ? (opts.timeoutMs ?? FIRST_TIMEOUT_MS) : undefined;
       return { data: await callGemini<T>(model, opts.system, opts.prompt, opts.schema, timeout, opts.image), model };
     } catch (err) {
       last = err;
-      // un tiempo agotado solo se reintenta (con el otro modelo) si era el corto
-      const timedOut = err instanceof AiError && err.status === 504 && q === quality && Boolean(opts.timeoutMs);
+      // un tiempo agotado no se repite con el mismo modelo: se prueba el otro
+      const timedOut = err instanceof AiError && err.status === 504 && q === quality;
+      if (err instanceof AiError && err.status === 504) restUntil[q] = Date.now() + REST_MS;
       const retry = timedOut || (err instanceof AiError && (err.status === 429 || err.status === 503));
       if (!retry) throw err;
     }

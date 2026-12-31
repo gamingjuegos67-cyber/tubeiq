@@ -1,7 +1,6 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { parseDuration } from "./channel-videos";
 import { yt } from "./youtube";
+import { readData, writeData } from "./store";
 
 // Competidores sin límite, con una foto diaria de sus estadísticas guardada
 // en data/competitors.json (en tu PC, fuera de git). La foto se toma al
@@ -52,21 +51,15 @@ export interface CompetitorVideo {
   vph: number;
 }
 
-const FILE = path.join(process.cwd(), "data", "competitors.json");
 const RECENT_PER_CHANNEL = 30;
 const VIDEO_CACHE_MS = 30 * 60 * 1000;
 
 async function load(): Promise<Store> {
-  try {
-    return JSON.parse(await readFile(FILE, "utf8")) as Store;
-  } catch {
-    return { channels: [], snapshots: {} };
-  }
+  return (await readData<Store>("competitors")) ?? { channels: [], snapshots: {} };
 }
 
 async function save(store: Store): Promise<void> {
-  await mkdir(path.dirname(FILE), { recursive: true });
-  await writeFile(FILE, JSON.stringify(store, null, 2), "utf8");
+  await writeData("competitors", store);
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
